@@ -3,8 +3,8 @@
 > Project: ~/Projects/Mine/staticize
 > Docs: docs/roadmap.md, admin/README.md
 > Prefix: ST
-> Next ID: ST-006
-> Updated: 2026-11-25
+> Next ID: ST-007
+> Updated: 2026-12-04
 
 ## Theme: admin operations
 
@@ -84,3 +84,34 @@
     2026-11-25
   (tools/publish.sh, admin/supervisor.conf, markjour/scripts/sitemap.py,
   tests/test_publish_script.py, tests/test_sitemap_target.py, docs/build.md)
+
+## Theme: search appearance
+
+### Batch B20261204-seo-page — per-page descriptions, one H1, /docs/ 410 (done 2026-12-04)
+
+- [x] **ST-006** [P2][B20261204-seo-page] Give each page its own meta
+  description and exactly one H1, and retire the `/docs/` mirror from the index
+  - Done when: an article, the home page and the focus list each carry a
+    description that matches the page; article/list H1 counts are 1 and the home
+    page has 0; `/docs/` answers 410 without a `robots.txt` Disallow.
+  - Ev: `nginx.conf` `location ^~ /docs/` returns 410 and `build/robots.txt`
+    dropped its Disallow; `tools/deploy-nginx.sh` reports `ok docs mirror gone
+    410` and `all checks passed`; live `curl -sSI
+    /docs/pywin32-docs/contents.html` -> `HTTP/2 410`; generated+live home
+    `码厩开发者笔记 - 码厩` / new description / 0 H1s, brew article 80-char
+    summary description / 1 H1, focus list new description / 1 H1;
+    `tests/test_meta_description.py` (7 tests) + `test_header_logo.py`;
+    `make check` green (277 tests) -> done 2026-12-04
+  (nginx.conf, build/robots.txt, templates/tpl.base.html, markjour/main.py,
+  markjour/utils/article.py, markjour/utils/focus.py, tools/deploy-nginx.sh,
+  tests/test_meta_description.py, tests/test_header_logo.py, docs/build.md;
+  commit c37bd24af)
+
+- [ ] **ST-007** [P2][B20261204-seo-page] Re-pull the GSC `date` totals around
+  2026-12-17 and decide whether to treat the drop as a content-quality problem
+  - Done when: `docs/seo/gsc/gsc.py query 'sc-domain:markjour.com' --dimensions
+    date` for 2026-11-06..2026-12-15 is recorded in
+    `docs/seo/markjour/20261204-seo-audit.md` and compared with the 37/day
+    baseline; if still at that level, the audit's content-quality line is taken
+    as the working plan instead of waiting for the 301.
+  - Src: `20261204-seo-audit.md` 动作 4, checklist item 7 (no site change).
