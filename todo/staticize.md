@@ -113,5 +113,8 @@
     date` for 2026-11-06..2026-12-15 is recorded in
     `docs/seo/markjour/20261204-seo-audit.md` and compared with the 37/day
     baseline; if still at that level, the audit's content-quality line is taken
-    as the working plan instead of waiting for the 301.
+    as the working plan instead of waiting for the 301. Same run confirms
+    `https://resume.markjour.com/` no longer appears in the `page` dimension
+    (its CNAME was deleted 2026-12-05; see
+    `docs/seo/markjour/20261205-resume-subdomain-401.md`).
   - Src: `20261204-seo-audit.md` 动作 4, checklist item 7 (no site change).
