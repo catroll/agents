@@ -3,8 +3,8 @@
 > Project: ~/Projects/Mine/WLB/tools/woody (coder service + constraint matrix)
 > Docs: docs/coder/coverage-roadmap.md, docs/coder/constraint-matrix.md
 > Prefix: W
-> Next ID: W-021
-> Updated: 2026-11-21
+> Next ID: W-023
+> Updated: 2026-12-04
 
 ## Theme: constraint matrix (docs/coder/coverage-roadmap.md)
 
@@ -159,3 +159,22 @@
     `CREATE_WEBHOOK_URL_MAXLENGTH.tested.violate` is still false.
   - Done when: a create case asserts 1024 -> `30710` (or 1025 -> `30716`), runs
     green, and the ledger marks the side tested.
+
+## Theme: mail-admin (services/mailadmin/, docs/mail/admin.md)
+
+### Batch B20261204-mailadmin — read-only mailbox browser over SSH (started 2026-12-04)
+
+- [ ] **W-021** [P2][B20261204-mailadmin][user] Decide whether mail-admin ever
+  writes: delete/move messages, or expose the page beyond 127.0.0.1
+  - Why: the tool is read-only and loopback-only on purpose. Both a write path
+    and a network bind need authentication, an audit trail and a rollback story;
+    neither exists today, and `MAIL_ADMIN_LISTEN_HOST` refuses non-loopback.
+  - Done when: either the decision is "stays read-only and local" written into
+    `docs/mail/admin.md`, or a design for auth + write path is reviewed.
+  - Ev: `grep -n LISTEN_HOST services/mailadmin/mail_admin/config.py`.
+- [ ] **W-022** [P3][B20261204-mailadmin] Give the local cache a retention rule
+  - Why: `~/.cache/mail-admin/` holds the mail mirror and exported `.eml` files;
+    nothing prunes them, and an archive mirror can reach 512 MB by design.
+  - Done when: `mailadmin-local` has a prune action (or a documented manual
+    command) with a size/time rule, and `check` reports the cache total.
+  - Ev: `make mailadmin-local-status` shows the cache size before/after a prune.

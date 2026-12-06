@@ -2,8 +2,8 @@
 
 > Project: this host (`eqr`, Ubuntu 26.04, 16c/26G/915G NVMe)
 > Prefix: E
-> Next ID: E-010
-> Updated: 2026-11-27
+> Next ID: E-012
+> Updated: 2026-12-06
 
 ## Theme: host maintenance
 
@@ -59,3 +59,11 @@ rules hijacking host 80/443 to a dead pod. Fixed with `k3s-killall.sh`; HTTP/3 d
   -> done 2026-11-27 (root-owned `/usr/local/bin/eqr-ops` + `/etc/sudoers.d/010-catroll-ops`;
      `sudo -n eqr-ops status caddy` works while `sudo -n true` still fails — the boundary holds;
      source `~/Projects/Mine/WLB/eqr/host/agent/`, drift check `bash eqr/host/agent/install.sh check`)
+
+- [ ] **E-011** [P2][B-backlog][user] Fix `eqr-ops` `caddy-config-put` exiting non-zero after a successful install
+  - Done when: `printf '%s' "$Caddyfile" | sudo -n eqr-ops caddy-config-put` exits 0 with no
+    `tmp: 未绑定的变量`; the trap uses `${tmp:-}` and runs before the function returns
+  - Ev: `sudo -n eqr-ops caddy-config-put < /etc/caddy/Caddyfile; echo $?` prints 0
+  - 2026-12-06 已在树里修好：trap 改 `${tmp:-}`，并在 `install` 后显式 `rm` 掉候选文件；新增 `tests/test-caddy-config-put.sh`（`install.sh check` 会跑它），旧脚本下复现同一报错、新脚本通过。**待 root 安装**：`sudo bash ~/Projects/Mine/WLB/eqr/host/agent/install.sh install`；在那之前 `install.sh check` 报 binary drift 属预期。另：历史遗留的 13 个 root 属主 `/tmp/eqr-ops-caddyfile.*`（0600）需 `sudo rm -f` 清理
+  - Context: `~/.agents/lessons/20261205-eqr-ops-caddy-trap.md`
+

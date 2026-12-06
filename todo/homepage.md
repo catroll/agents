@@ -2,8 +2,8 @@
 
 > Project: ~/Projects/Mine/WLB/tools/homepage
 > Prefix: H
-> Next ID: H-037
-> Updated: 2026-11-20
+> Next ID: H-038
+> Updated: 2026-12-06
 
 ## Theme: 本地服务统一入口
 
@@ -118,6 +118,12 @@
   - 待用户（root，2026-11-19 修退出后重装）：`cd ~/Projects/Forked/ddns-go && sudo scripts/install.sh` → `cd ~/Projects/Mine/WLB/eqr/restore && ./restore.sh --apply --only ddns-go` → `sudo systemctl restart ddns-go`（Caddy 已装，无需再跑）
   - Done when: `/opt/ddns-go/ddns-go -v`=v6.17.9-wlb.1；`curl 127.0.0.1:9876/` 无头 307、带头 `Remote-User` 200；经 Caddy 登录后 ddns-go 不再出现自己的登录页；点退出后到门户登录页（`/logout` 302 到门户 `/logout`）；`ss` 只剩回环
   - Ev: 2026-11-19 fork `go test ./web` 通过（4 个测试 16 个子用例）、`go vet ./...` 通过；二进制本机实测 307/200/307/307；临时 Caddy + 桩 auth 全链路实测「伪造头且 auth 不回头 307 / auth 回 alice 200 / 直连 placeholder 307」；Caddy 渲染后 `caddy validate`（去掉 tls 行）Valid；`make scripts-test` 通过；`restore.sh --apply --only ddns-go --dry-run` 只写该 unit；退出修复另证 `web/logout_test.go` + 临时 Caddy 全链路 302/Location/清 cookie -> 待用户重装二进制/unit 后 done
+
+- [x] **H-037** [P1][B20261118-auth-service] 修「点退出后重新登录，登录成功又被自动退出」
+  - 根因：tinyauth v5.2.0 的 SPA 在两种情况下主动去 `/logout`——已登录访问门户根 `/`，以及登录 URL 上没有 `redirect_uri`（此时登录成功的兜底目标就是 `/logout`）。门户 `/logout` 是自动退出页，于是「登录成功 → 立刻注销」。线上 2026-12-06 21:07 日志：12 秒内 6 次 `Login successful`，每次后 0.57 s 跟一次 `POST /api/user/logout`（Referer `/logout`），中间没有 `/continue`。应用里指向门户根的「登录」链接（staticize `AUTH_PORTAL_URL`、tinyapi `config.go`）同样会触发。
+  - 修法：Caddy auth 站点补 `@bare_login`（`path /login` + `not query redirect_uri=*`）与 `/`，都 302 到 `/login?login_for=app&redirect_uri=…%2Fhome`；`/logout` 退出后回公开导航页 `/home` 而不是 `/login`。模板 `deploy/caddy/hosts.caddy.in`；`scripts/tests/test-install-caddy.sh` 增绑定断言（旧模板下失败）。
+  - Ev: 临时 Caddy(8444)+tinyauth(3101)+headless Chromium 全流程：无参数 `/login` → 302 带参数 → 登录 → `/continue` → 应用；已登录访问门户根 → `/continue` → 应用，全程 0 次 logout POST；`/logout` → 1 次 POST → 导航页。2026-12-06 21:43 `sudo -n eqr-ops caddy-config-put` 落盘（备份 `Caddyfile.bak.20261206214330`）+ `caddy-reload`；线上 `/`、`/login` 均 302 到带 `redirect_uri` 的登录地址，`/logout` 页面跳 `/home`，money 等门禁站仍 302 到带回跳的登录地址；`eqr/host/caddy/Caddyfile` 与 `eqr/services/caddy/config/etc/caddy/Caddyfile` 快照同步、`install-caddy.sh diff` up to date -> done 2026-12-06
+  - 文档：`docs/auth.md` §6.8；项目经验 `docs/lessons/20261206-tinyauth-login-lands-on-logout.md`
 
 - [ ] **H-033** [P3][B-backlog] ddns-go fork 跟随上游发布（重放补丁并重建）
   - 基线上游 `v6.17.9`；新 tag 出来后 `git fetch upstream --tags`、新分支、cherry-pick 三个补丁提交、`make test`、`make build VERSION=<tag>-wlb.1`、`sudo scripts/install.sh`
