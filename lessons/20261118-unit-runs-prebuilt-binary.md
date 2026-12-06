@@ -18,3 +18,16 @@ mtime with the edited source; rebuild explicitly (`go build -trimpath -o
 The same trap applies to any embedded or generated artifact: templates with
 `go:embed`, frontend bundles, vendored scripts. Restart only re-runs what is on
 disk at the path the unit names.
+
+**Install scripts reproduce the trap.** A `scripts/install-service.sh` that only
+renders the unit and copies `bin/<app>` will happily install yesterday's build:
+`require_artifacts` checked existence, not freshness, so `install` restarted the
+old code and `/auth/config` still 404'd while the unit was `active (running)`
+and the health check returned 200. Guards that work:
+
+- make the user-facing target depend on the build (`service-install: build`),
+  and say so in the script header (`installs, does not compile`);
+- warn when sources are newer than the artifact, e.g.
+  `find <src-dir> -name '*.go' -newer "$BIN" -print -quit`;
+- verify by behaviour (a route or field only the new build can serve), never by
+  `is-active` plus a 200 from a route the old build also served.
