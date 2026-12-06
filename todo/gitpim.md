@@ -20,6 +20,9 @@
     invalid YAML rejected with 400); live service returns 56 rows for 2026
   -> done 2026-12-06 (commit `15cfeef`; live Data Repo `a3bc92d`; ADR-0016
   amends ADR-0007; docs/impl/holidays.md)
+  - follow-up same day: calendar cells list each festival on its own line,
+    reserve two lines, "…" on overflow and a hover detail card (commit
+    `a4f189f`)
 
 - [ ] **GP-006** [P3][B-backlog] Edit `holidays.yaml` from the web settings page
   - Why: the config is file-first today; browser-only users can only read the
