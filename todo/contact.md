@@ -2,7 +2,7 @@
 
 > Project: `~/Projects/Mine/contact` (self-hosted contact manager, Go + Vue)
 > Prefix: CT
-> Next ID: CT-007
+> Next ID: CT-008
 > Updated: 2026-12-06
 
 ## Theme: first deployment
@@ -39,6 +39,26 @@
   "log out" ends the tinyauth session; Caddy answers 401 for `/api/*` on an
   expired session. `make test` green (19 frontend tests incl. 6 store tests),
   `make smoke` 81/81; commit `fdd02ce`)
+
+- [x] **CT-007** [P2][B20261206-sso] Rename the local account `bob` to the
+  gateway name `catroll` and take the displayed name/email from tinyauth
+  - Why: the account is only a data-directory owner now; the identity source is
+    tinyauth, so the local name should match it and the profile fields should
+    not be maintained twice
+  - Done when: `users.json` holds `catroll` with the same ID/UID/data, the unit
+    maps `catroll=catroll`, `/auth/me` returns `name`/`email` from
+    `Remote-Name`/`Remote-Email`, and the UI shows the display name
+  - Ev: curl outputs listed in `docs/operations.md#验证记录`; `make test`,
+    `make smoke`, `make service-diff`, `make caddy-diff` green
+  -> done 2026-12-06 (`data/users.json` renamed after a timestamped backup, ID
+  `ed9e50da…`/UID `KUVBEY88`/bcrypt hash unchanged; `CONTACT_PROXY_USER_MAP`
+  now `catroll=catroll`; `AuthUser`/`meResponse` carry `name`/`email`, sidebar
+  renders `Woody Hu` and falls back to the username when the gateway sends no
+  profile; avatar stays the initial because tinyauth v5.2.0's forward_auth does
+  not forward `picture` (only OIDC userinfo has it). Live checks: profile
+  headers -> `catroll`/`Woody Hu`/`ninedoors@126.com` with no password field,
+  empty profile -> empty strings, unmapped `admin` -> 403, 6 contacts intact,
+  forged headers at the edge -> 401.)
 
 ### Batch B-backlog — unplanned (open)
 
@@ -86,8 +106,9 @@
 - [ ] **CT-005** [P3][B-backlog] Verify the full SSO path in a real browser
   - Why: the gateway identity was proven over loopback and the edge gate with
     curl, but not a session travelling through Caddy -> app -> SPA
-  - Done when: after signing in at tinyauth the UI opens as `bob` with the
-    original contacts, one CRUD round trip works, there is no second password
-    prompt, and "log out" ends the tinyauth session
+  - Done when: after signing in at tinyauth the UI opens as `catroll` with the
+    original contacts and the sidebar shows the gateway display name, one CRUD
+    round trip works, there is no second password prompt, and "log out" ends the
+    tinyauth session
   - Ev: browser check notes (page loads, CRUD, logout redirect, no console
     errors)
