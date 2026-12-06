@@ -123,3 +123,39 @@ mid-edit).
 Before any `--amend`, run `git log -1 --format='%h %an %s'` and confirm it is
 your commit; if another session may be active in the repo, prefer a new commit
 over `--amend` entirely.
+
+## 2026-12-06: the second actor can be the human, and it looks exactly like a daemon
+
+Committed `AGENTS.md` with a message explaining the change; seconds later a
+commit `69178e2 "Update AGENTS.md"` appeared on the remote, the local branch was
+fast-forwarded to it, and the `origin/master` tracking ref moved with it. It
+read as an auto-commit daemon pushing with a generic message — I searched DSH
+plugins, systemd timers, cron, hooks, `git config`, PATH wrappers and lost-found
+objects for ~10 minutes. The owner had simply committed by hand and pushed.
+
+**The misread.** "The message changed and it was pushed by something I did not
+run" has two very different meanings, and only one is alarming:
+
+- A daemon/plugin did it → a machine-local process has write-then-push access to
+  a repo whose contents are instructions; that is a real incident worth fixing.
+- The user did it → normal hand-off; the only loss is the message wording.
+
+**Check before investigating.** The commit is the owner's work, so their own
+channels answer faster than any process hunt:
+
+    git log -1 --format='%h %an <%ae> %ad %s' --date=iso
+    git reflog -3                     # commit, then "update by push"
+
+Same author and email as your own commits prove nothing (one identity on one
+machine). What actually distinguishes a human is a **short window and an
+explainable message**: the owner pushed within seconds-to-minutes because they
+were watching the file. If the timing fits an interactive user, ask them — one
+question ("did you just commit and push this?") is cheaper than a filesystem and
+process investigation. Only when nobody claims it, or it lands while the owner
+is asleep, do the daemon hunt.
+
+**Do not write a lesson for this case.** The process hunt for a human's manual
+commit is wasted work, and the resulting "lesson" would teach the wrong thing
+(that a pushed commit with someone else's message is suspicious). Record the
+attribution in the work note instead — `commit <hash>, pushed by the owner by
+hand` — so the next session does not repeat the investigation.
