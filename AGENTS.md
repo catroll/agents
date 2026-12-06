@@ -50,6 +50,34 @@ means not done.
 - Record the conclusion (risks, mitigations, limits, residual risk) in the plan
   or README.
 
+## Build vs adopt: search GitHub before writing it
+
+Before implementing a new feature, treat "write it ourselves" as the option
+that must be justified, not the default. A matching open-source project is
+evaluated first.
+
+- **Search before coding.** Run one retrieval on GitHub with the feature's own
+  nouns plus the stack, e.g.
+  `python ~/Projects/StdEnv/scripts/githubtoy.py "<topic> language:<go|ts|py> stars:>1000 pushed:>YYYY-MM-DD" --without-shields`.
+  `pushed:>` carries the "updated within the last 3 months" cut.
+- **Adopt for evaluation** when the repo matches the stack, has real adoption
+  (stars high for the niche, not a vanity number) and is actively developed — a
+  release or real commit within the last 3 months. Activity is judged on
+  releases and commits, not on a pushed date alone (a CI bot also pushes).
+- **Evaluate means a written comparison**, not a reflex yes: license, bus
+  factor, security history and open critical issues, fit of the extension
+  points, integration or fork cost, and what the project would still own.
+  Record the verdict and the reason where the decision is made (ADR, plan,
+  issue, PR) — the same rule as the version paragraph below.
+- **Build only after that check failed**, or when the comparison is written down
+  and the trade-off is stated: the feature is the product; the upstream cannot
+  be extended without a fork; the license blocks distribution; or the
+  dependency costs more than the feature (heavy stack, several unmaintained
+  transitive deps, a second datastore to operate).
+- A project that was already evaluated once is not re-litigated every turn:
+  the recorded verdict is the answer until the facts change (new major, project
+  archived, requirement moved).
+
 ## Tech stack selection: newest well-maintained option wins
 
 - **Default to the newest stable, maintained version**, not the version you
