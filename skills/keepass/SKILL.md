@@ -13,6 +13,32 @@ whenToUse: Reading a credential for a script or config, adding or rotating a
 adds the two safety habits below. Every command in this skill was run against a
 throwaway vault; the exact outputs and exit codes are in the references.
 
+## The vault is the single source of truth
+
+Owner instruction, 2026-12-08: **every key, password, token, recovery code and
+private key lives in this vault**, and the vault entry is the authoritative
+copy. Config files, environment files and app databases are *derived* — they may
+hold a working copy, never the only copy.
+
+- **New secret → entry first.** Create the entry, then wire the consumer to read
+  it. Do not paste a value into a config file because it is quicker; that file
+  becomes the second source, and the next rotation leaves one of them stale.
+- **A secret found only in a config file is a bug.** Add the entry, regenerate
+  the consumer from the vault, verify the consumer works, then delete the stray
+  copy. Do not delete first.
+- **Runtime copies are allowed and must be labelled as such** — for example
+  `~/.acme.sh/account.conf` (the `SAVED_*` values), generated env files,
+  `.npmrc`. They are caches: a rotation updates the vault entry first, then
+  every cache.
+- **No second store.** No dotenv side-files, no notes app, no ticket
+  attachments, no "temporary" plaintext on a scratch disk. A pointer to the
+  entry path is fine; the value is not.
+- **What cannot be exported still gets an entry** — FIDO2 tokens, TPM-bound
+  keys, recovery codes on paper. The entry records where the material lives and
+  what it protects; the material itself stays where it is.
+- **Every new service, host or deployment starts with its entry**, so the vault
+  answers "what does this machine need" without reading the machine.
+
 ## Quick start (this host)
 
 ```sh

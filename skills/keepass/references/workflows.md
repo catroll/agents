@@ -3,6 +3,11 @@
 Recipes for the situations that actually come up. Commands use the wrapper `kp`
 from this skill; the raw equivalent is in [cli-reference.md](cli-reference.md).
 
+**The vault is the single source of truth.** Every recipe below starts from the
+vault entry. A config file, env file or app database may hold a value copied out
+of it, but that copy is a cache: it does not authorise the secret, it cannot be
+rotated independently, and it must be regenerated after a rotation.
+
 ## 1. Read a secret into a script or a config
 
 Never print the value just to prove it exists, and never leave it in the

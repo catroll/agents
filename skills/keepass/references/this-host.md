@@ -41,6 +41,11 @@ The panel `acme-webui` no longer stores its own copy (`dns_providers: []` since
 2026-12-07); it delegates to `acme.sh`, which reads `account.conf`. Background:
 `tools/woody/docs/coder/tracking-domain-certs.md` in the WLB repo.
 
+Direction of truth: the vault entry is authoritative and `account.conf` is the
+runtime cache. A rotation edits `acme/<provider>-dnsapi` first, then
+`account.conf`; the reverse (editing `account.conf` first) leaves the vault
+recording a key that no longer exists.
+
 **Key rotation is deliberately postponed** (owner decision 2026-12-07, no date).
 The old values appeared in a world-readable acme log before that; the log was
 truncated and the backup configs deleted, so the only copies now are
