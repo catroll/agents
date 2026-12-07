@@ -11,7 +11,7 @@ whenToUse: Starting work on a project, checking what is open, creating a task,
 
 # eqr-task — the task board
 
-Tasks live on the local Vikunja instance (<https://vikunja.eqr.hosts.d3v.cn/>)
+Tasks live on the local Vikunja instance (<https://todo.eqr.hosts.d3v.cn/>)
 and are read/written with `eqr-task` (`~/.local/bin/eqr-task`, source
 `~/Projects/Mine/WLB/tools/eqr-task/`). The CLI talks to the loopback API with a
 scoped token, so no browser and no login are involved.

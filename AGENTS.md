@@ -270,7 +270,7 @@ sudo -n eqr-ops k3s-cleanup
 ## Tasks live in the Vikunja board, driven by `eqr-task`
 
 The cross-session task list is the local Vikunja board
-(<https://vikunja.eqr.hosts.d3v.cn/>), not a file tree. `~/.agents/todo/` was
+(<https://todo.eqr.hosts.d3v.cn/>), not a file tree. `~/.agents/todo/` was
 imported into it on 2026-12-07 and removed; `eqr-task` is the CLI
 (`~/.local/bin/eqr-task`, source `~/Projects/Mine/WLB/tools/eqr-task/`). The chat
 and the session list still own nothing.
