@@ -80,8 +80,8 @@ and not executed together.
   request in that turn; "could also" is a task on the board, not an action.
 - When a step needs code changes in another project, stop at the boundary and
   record it instead of expanding the turn.
-- Write the remaining steps onto the Vikunja board with the evidence pointer so
-  nothing depends on remembering this conversation.
+- Write the remaining steps onto the task board (`eqr-task`) with the evidence
+  pointer so nothing depends on remembering this conversation.
 
 ## Build vs adopt: search GitHub before writing it
 
