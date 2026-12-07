@@ -50,6 +50,39 @@ means not done.
 - Record the conclusion (risks, mitigations, limits, residual risk) in the plan
   or README.
 
+## KeePassXC is the single source of truth for secrets
+
+Confirmed 2026-12-08. Every API key, password, token, recovery code and private
+key lives in the KeePassXC vault (`~/Documents/Mine/KeePass/keepass2.kdbx`), and
+the vault entry is the authoritative copy. Commands: skill `keepass`.
+
+- A new secret gets a vault entry first; the consumer is wired to read it from
+  the vault, not pasted in because that is quicker.
+- A secret that exists only in a config file is a bug: add the entry, regenerate
+  the consumer, verify it works, then delete the stray copy.
+- Runtime copies (`~/.acme.sh/account.conf`, generated env files, `.npmrc`) are
+  caches; a rotation updates the vault entry first, then every cache.
+- No second store — no dotenv side-files, notes app or ticket attachments. A
+  pointer to the entry is fine; the value is not.
+- Keys that cannot be exported (FIDO2, TPM) still get an entry recording where
+  they live and what they protect.
+
+## Credential and host changes go one step at a time
+
+The owner does not track multi-part security work in one go (confirmed
+2026-12-07). A batch of changes to stored credentials, vaults, key files,
+backups or running services is broken into single steps, not offered as a menu
+and not executed together.
+
+- Do the one step that was asked for, on the exact paths named, and say plainly
+  what it changed, what stops working, and what is left.
+- Never re-key, rotate, restructure a vault or move key material without a
+  request in that turn; "could also" is a task on the board, not an action.
+- When a step needs code changes in another project, stop at the boundary and
+  record it instead of expanding the turn.
+- Write the remaining steps onto the Vikunja board with the evidence pointer so
+  nothing depends on remembering this conversation.
+
 ## Build vs adopt: search GitHub before writing it
 
 Before implementing a new feature, treat "write it ourselves" as the option
@@ -274,13 +307,17 @@ sudo -n eqr-ops k3s-cleanup
 - Reads that need no privilege (`journalctl` via the `adm` group, `ss -tln`
   without `-p`, the Caddyfile at mode 644) should not be escalated at all.
 
-## Tasks live in the Vikunja board, driven by `eqr-task`
+## Tasks live in the Winnie board, driven by `eqr-task`
 
-The cross-session task list is the local Vikunja board
-(<https://todo.eqr.hosts.d3v.cn/>), not a file tree. `~/.agents/todo/` was
-imported into it on 2026-12-07 and removed; `eqr-task` is the CLI
-(`~/.local/bin/eqr-task`, source `~/Projects/Mine/WLB/tools/eqr-task/`). The chat
-and the session list still own nothing.
+The cross-session task list is the Winnie board, not a file tree. `~/.agents/todo/`
+was imported into it on 2026-12-07 and removed. Since 2026-12-08 the board is
+served by `winnie-projects` (the console's Projects page, API `/api/v1/projects`)
+instead of the separate Vikunja deployment; the data was migrated with
+`scripts/import-vikunja.py` and the old board is kept read-only for 30 days as
+the rollback. `eqr-task` is unchanged as a command
+(`~/.local/bin/eqr-task`, source `~/Projects/Mine/winnie/packages/winnie-projects/src/winnie_projects/cli.py`,
+installed by `make eqr-task-install`). The chat and the session list still own
+nothing.
 
 - One project per repository or system; the project identifier is the old
   prefix (`H`, `MNY`, `VK`, `STD`, ...). Imported tasks keep the old id in the
@@ -308,12 +345,15 @@ and the session list still own nothing.
   added for prose). Keep code, commands, paths, identifiers, product names,
   dates, numbers and log strings verbatim — translate the prose around them,
   never the tokens. The board was translated on 2026-12-07 and stays that way.
-- Descriptions are markdown: `eqr-task` sends and reads them with
-  `?format=markdown`, so the server stores HTML and the UI renders the
-  formatting. If you touch the API directly, keep the parameter on reads and
-  writes — a plain `PATCH` ignores it and stores markdown as literal text — and
-  put angle-bracket placeholders like `<dataDir>` inside backticks, because the
-  renderer drops raw HTML.
+- Descriptions are markdown and stored as markdown. The console renders them
+  through a component that never inserts HTML, so raw HTML shows up as text
+  rather than being executed — but a bare `<placeholder>` is still the wrong
+  thing to type: put it in backticks, as `<dataDir>` should be, or the reader
+  cannot tell it from a tag.
+- Credentials: the client reads `~/.config/winnie/eqr-task.token` (0600, a
+  `wnt_` machine token). Mint or revoke one with
+  `python -m winnie_api.cli.token create|list|revoke` from `apps/api`. Never put
+  the token in a command line or a note.
 - A durable decision taken in the chat goes onto the board (task description or
   comment) before the reply, and a plan's progress lives in its owning document
   (roadmap, design doc, task description) — see the next section.
