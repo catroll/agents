@@ -267,29 +267,45 @@ sudo -n eqr-ops k3s-cleanup
 - Reads that need no privilege (`journalctl` via the `adm` group, `ss -tln`
   without `-p`, the Caddyfile at mode 644) should not be escalated at all.
 
-## Project todos live in ~/.agents/todo/
+## Tasks live in the Vikunja board, driven by `eqr-task`
 
-The cross-session todo list owns planned work; the chat and the session list do
-not. Layout, item schema and lifecycle: `~/.agents/todo/_README.md`.
+The cross-session task list is the local Vikunja board
+(<https://vikunja.eqr.hosts.d3v.cn/>), not a file tree. `~/.agents/todo/` was
+imported into it on 2026-12-07 and removed; `eqr-task` is the CLI
+(`~/.local/bin/eqr-task`, source `~/Projects/Mine/WLB/tools/eqr-task/`). The chat
+and the session list still own nothing.
 
-- Read `~/.agents/todo/<project>.md` first when a request names a project; work
-  open P0s by due date, then P1s, then the earliest open batch, naming the item
-  ID being executed.
-- Every item is `[P0..P3]` plus `[B<YYYYMMDD>-<slug>]` or `[B-backlog]`;
-  `[user]` marks work only the user can do.
-- Update it the turn a task starts, finishes, blocks or changes scope: flip the
-  marker, append `-> done YYYY-MM-DD (evidence)`, take the next ID from
-  `Next ID`, bump `Updated`, correct `_INDEX.md` counts.
-- A durable decision in the chat goes into this file before the reply. Archive
-  completed batches after 30 days; never delete an item or reuse an ID.
-- A turn's session plan is separate: its last update before the reply has
-  nothing `in_progress` or `pending`.
+- One project per repository or system; the project identifier is the old
+  prefix (`H`, `MNY`, `VK`, `STD`, ...). Imported tasks keep the old id in the
+  title (`H-038 · ...`); new tasks get the board key `<ID>-<n>`.
+- Read before planning: `eqr-task list --open`, narrowed with `--project H`,
+  `--priority P0`, `--label user` or `--search`. `eqr-task show H-038` prints
+  one task with its description and comments.
+- Work open `P0` first, then `P1`, then the earliest due date; the batch label
+  (`B<YYYYMMDD>-<slug>`, or `B-backlog`) only orders work inside one project.
+- Update in the same turn a task starts, finishes, blocks or changes scope, and
+  name the task key being executed in the reply:
+  - progress: `eqr-task note <key> "..."`;
+  - completion: `eqr-task done <key> --note "<date, command/file, observed
+    result>"` — the evidence belongs on the task, not only in the reply;
+  - scope or blocker: `eqr-task update <key> --priority ... --label-add blocked`
+    plus a comment that names the concrete blocker.
+- `[user]` becomes the `user` label (only the owner can do it); dropped work
+  gets the `dropped` label and a reason instead of being deleted. Keys are never
+  reused, and a task that spanned two projects lives in the one that has to
+  change.
+- New work: `eqr-task add --project H --title "..." --priority P2 --label B...
+  --desc "Done when: ..."`. Write the "done when" and the evidence pointer into
+  the description; a task without them is not ready to start.
+- A durable decision taken in the chat goes onto the board (task description or
+  comment) before the reply, and a plan's progress lives in its owning document
+  (roadmap, design doc, task description) — see the next section.
 
 ## Progress is written into the owning document as it lands
 
 A plan that lives only in the conversation is lost. Every plan item has **one
-owning document** — roadmap, design doc, issue, TODO section — updated the same
-turn it starts, finishes or blocks. A reply is not the record.
+owning document** — roadmap, design doc, issue, or the task on the board —
+updated the same turn it starts, finishes or blocks. A reply is not the record.
 
 - The update carries the **date, what changed, the evidence** (command, file or
   result) and **what remains with the gate that closes it**. "Partly done" is not
