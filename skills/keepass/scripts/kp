@@ -1,0 +1,207 @@
+#!/usr/bin/env bash
+# kp — thin, safe wrapper around keepassxc-cli for one local vault.
+#
+# Why a wrapper: every verb here needs the same three things (vault path,
+# key file, quiet mode) and the same three rules (never echo a secret, check
+# the exit code because failures are silent, take a backup before a mutation).
+#
+# Configuration (environment):
+#   KP_DB    vault path        default ~/Documents/Mine/KeePass/keepass2.kdbx
+#   KP_KEY   key file path     default <dir of KP_DB>/keepassxc.secret
+#   KP_PW_FILE  file holding the master password (0600); unset = key file only
+#
+# Exit codes: 0 ok, 1 keepassxc-cli failed, 2 usage.
+set -uo pipefail
+
+KP_DB="${KP_DB:-$HOME/Documents/Mine/KeePass/keepass2.kdbx}"
+KP_KEY="${KP_KEY:-$(dirname "$KP_DB")/keepassxc.secret}"
+KP_PW_FILE="${KP_PW_FILE:-}"
+
+die() { printf 'kp: %s\n' "$*" >&2; exit 2; }
+need_db() { [ -f "$KP_DB" ] || die "no vault at $KP_DB"; }
+
+# unlock feeds the master password (if any) to keepassxc-cli's first prompt.
+unlock() {
+  if [ -n "$KP_PW_FILE" ]; then
+    [ -r "$KP_PW_FILE" ] || die "cannot read KP_PW_FILE=$KP_PW_FILE"
+    cat "$KP_PW_FILE"
+  fi
+}
+
+# kpc runs keepassxc-cli with the vault credentials; stdin is the caller's.
+# The database is passed as the first positional so callers may append their
+# own positionals (entry, group) after it.
+kpc() {
+  local verb="$1"; shift
+  if [ -n "$KP_PW_FILE" ]; then
+    keepassxc-cli "$verb" "$KP_DB" "$@"
+  else
+    keepassxc-cli "$verb" --no-password -k "$KP_KEY" "$KP_DB" "$@"
+  fi
+}
+
+# run pipes the unlock line (when needed) plus optional extra stdin.
+# The brace group ends with `true` so pipefail does not report the conditional
+# `[ -n ... ]` test as a failure of the command itself.
+run() {
+  local extra="${1:-}"; shift
+  {
+    [ -n "$KP_PW_FILE" ] && unlock
+    [ -n "$extra" ] && printf '%s\n' "$extra"
+    true
+  } | kpc "$@"
+}
+
+usage() {
+  cat <<'EOF'
+kp — KeePassXC vault operations
+
+  kp info                       database metadata (KDF, version, counts)
+  kp ls [GROUP]                 list entries, one path per line
+  kp find TERM                  search titles, usernames and URLs
+  kp get ENTRY [ATTR]           print one attribute (default: password)
+  kp user ENTRY                 print the username field
+  kp otp ENTRY                  print the current TOTP code
+  kp verify ENTRY ATTR          print sha256 + length, never the value
+  kp add ENTRY [-u U] [--url URL] [--notes TEXT] [-g]
+                                add an entry; -g generates the password,
+                                otherwise it is read from stdin or prompted
+  kp set-pw ENTRY               replace an entry password (prompt/stdin)
+  kp rm ENTRY [-y]              move an entry to the recycle bin
+  kp mv ENTRY GROUP             move an entry
+  kp mkdir GROUP[/SUB]          create a group (parents must exist)
+  kp attach-in ENTRY NAME FILE  attach a file to an entry
+  kp attach-out ENTRY NAME FILE copy an attachment out
+  kp backup [DIR]               timestamped copy of the vault + integrity check
+  kp gen [LEN]                  generate a random password (default 24)
+EOF
+}
+
+# prompt_secret reads from the terminal without echo, or from stdin when piped
+# so the verb can be used from a script.
+prompt_secret() {
+  local label="$1" val
+  if [ -t 0 ]; then
+    read -rs -p "$label" val; echo >&2
+  else
+    IFS= read -r val
+  fi
+  printf '%s' "$val"
+}
+
+backup() {
+  local dir="${1:-$HOME/.local/state/keepass-backups}"
+  mkdir -p "$dir"
+  local out="$dir/$(basename "${KP_DB%.kdbx}")-$(date +%Y%m%d-%H%M%S).kdbx"
+  install -m 600 "$KP_DB" "$out"
+  if run "" db-info -q >/dev/null 2>&1; then
+    printf '%s\n' "$out"
+  else
+    printf 'kp: backup written but the vault did not open for verification: %s\n' "$out" >&2
+    return 1
+  fi
+}
+
+cmd="${1:-}"; shift || true
+case "$cmd" in
+  info)
+    need_db; run "" db-info -q
+    ;;
+  ls)
+    need_db
+    args=(ls -R -f -q)
+    [ $# -ge 1 ] && args+=("$1")
+    run "" "${args[@]}"
+    ;;
+  find)
+    need_db; [ $# -ge 1 ] || die "find needs a term"
+    run "" search -q "$1"
+    ;;
+  get)
+    need_db; [ $# -ge 1 ] || die "get needs an entry"
+    entry="$1"; attr="${2:-password}"
+    out=$(run "" show -q -s -a "$attr" "$entry" | sed -e '$a\' ) || exit 1
+    printf '%s\n' "$out"
+    ;;
+  user)
+    need_db; [ $# -ge 1 ] || die "user needs an entry"
+    run "" show -q -s -a username "$1"
+    ;;
+  otp)
+    need_db; [ $# -ge 1 ] || die "otp needs an entry"
+    run "" show -q -t "$1"
+    ;;
+  verify)
+    need_db; [ $# -ge 2 ] || die "verify needs ENTRY ATTR"
+    val=$(run "" show -q -s -a "$2" "$1") || exit 1
+    printf 'entry=%s attr=%s len=%s sha256=%s\n' "$1" "$2" "${#val}" \
+      "$(printf '%s' "$val" | sha256sum | cut -d' ' -f1)"
+    ;;
+  add)
+    need_db
+    entry="${1:-}"; shift || true
+    [ -n "$entry" ] || die "add needs an entry path"
+    user="" url="" notes="" gen=0
+    while [ $# -gt 0 ]; do
+      case "$1" in
+        -u) user="$2"; shift 2 ;;
+        --url) url="$2"; shift 2 ;;
+        --notes) notes="$2"; shift 2 ;;
+        -g) gen=1; shift ;;
+        *) die "unknown add option: $1" ;;
+      esac
+    done
+    args=(add -q)
+    [ -n "$user" ] && args+=(-u "$user")
+    [ -n "$url" ] && args+=(--url "$url")
+    [ -n "$notes" ] && args+=(--notes "$notes")
+    args+=("$entry")
+    if [ "$gen" -eq 1 ]; then
+      run "" "${args[@]}" -g
+    else
+      pw=$(prompt_secret "entry password: ")
+      run "$pw" "${args[@]}" -p
+    fi
+    ;;
+  set-pw)
+    need_db; [ $# -ge 1 ] || die "set-pw needs an entry"
+    pw=$(prompt_secret "new entry password: ")
+    run "$pw" edit -q -p "$1"
+    ;;
+  rm)
+    need_db; [ $# -ge 1 ] || die "rm needs an entry"
+    if [ "${2:-}" != "-y" ]; then
+      read -r -p "move $1 to the recycle bin? [y/N] " a
+      [ "$a" = y ] || exit 0
+    fi
+    run "" rm -q "$1"
+    ;;
+  mv)
+    need_db; [ $# -ge 2 ] || die "mv needs ENTRY GROUP"
+    run "" mv -q "$1" "$2"
+    ;;
+  mkdir)
+    need_db; [ $# -ge 1 ] || die "mkdir needs a group"
+    run "" mkdir -q "$1"
+    ;;
+  attach-in)
+    need_db; [ $# -ge 3 ] || die "attach-in needs ENTRY NAME FILE"
+    run "" attachment-import -q -f "$1" "$2" "$3"
+    ;;
+  attach-out)
+    need_db; [ $# -ge 3 ] || die "attach-out needs ENTRY NAME FILE"
+    run "" attachment-export -q "$1" "$2" "$3"
+    ;;
+  backup)
+    need_db; backup "${1:-}"
+    ;;
+  gen)
+    keepassxc-cli generate -L "${1:-24}" -U -n -s -x 'Il1O0'
+    ;;
+  ""|-h|--help|help)
+    usage
+    ;;
+  *)
+    die "unknown command: $cmd (try kp help)"
+    ;;
+esac

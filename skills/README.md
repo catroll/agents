@@ -21,9 +21,9 @@ Catalogued 2026-11-17. 152 directories.
 | [vercel-labs/skills](https://github.com/vercel-labs/skills) | 1 | Finding skills to install |
 | agent.qq.com | 1 | Mail via agently-cli |
 | [mat1.gtimg.com Tencent News hub](https://mat1.gtimg.com/qqcdn/qqnews/cli/hub/) | 10 | News, fact-check, weather, sports, gaokao, stock, heritage |
-| Local, not in `.skill-lock.json` | 6 | Notes, schedule, logos, repos, nginx triage |
+| Local, not in `.skill-lock.json` | 7 | Notes, schedule, logos, repos, nginx triage, KeePassXC vault |
 
-136 entries are pinned in `.skill-lock.json`. Seventeen are on disk only: `local-knowledge`, `raster-to-arcs`, `repotracker`, `nginx-errors`, `winnie-schedule`, `wlb-work-notes`, `eqr-task`, and the ten Tencent News skills listed below. A reinstall from the lock does not restore them. `repotracker` is a symlink to `~/Projects/Mine/WLB/tools/repotracker`; `nginx-errors` is one to `~/Projects/Mine/WLB/work/2026/Q3/09/20260921-newapi/skills/nginx-errors`.
+136 entries are pinned in `.skill-lock.json`. Eighteen are on disk only: `local-knowledge`, `raster-to-arcs`, `repotracker`, `nginx-errors`, `winnie-schedule`, `wlb-work-notes`, `eqr-task`, `keepass`, and the ten Tencent News skills listed below. A reinstall from the lock does not restore them. `repotracker` is a symlink to `~/Projects/Mine/WLB/tools/repotracker`; `nginx-errors` is one to `~/Projects/Mine/WLB/work/2026/Q3/09/20260921-newapi/skills/nginx-errors`.
 
 ## Review
 
