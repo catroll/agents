@@ -180,6 +180,13 @@ week's Monday.
 
 - Long content is a separate file in the same month dir, with a summary and link
   in the week file; a meeting record follows the same rule.
+- **One line per project per day** (confirmed 2026-12-08). The line is a short
+  summary of what moved, not a work log: a feature, a fix, a small adjustment
+  found along the way all fold into that day's existing line for the project.
+  Start a second line only for a genuinely separate task — another project, or
+  two unrelated pieces of work on the same project. Evidence (commit ids, test
+  counts, field names, decisions) goes into an indented list under the line or
+  into the linked note, never into the summary sentence.
 - Only fixed routines carry the recurring tags (2026-11-17): `[每天]` daily,
   `[周X]` weekly on that weekday; a one-off investigation, release, meeting or
   task takes neither.
