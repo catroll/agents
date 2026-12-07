@@ -37,3 +37,31 @@ the query.
 the token" is the same trap; use `grep -c` or `python` with the comparison
 above. The same check applies before printing a search-hit snippet, a diff, or
 a database row.
+
+## A redaction regex written for one syntax leaks every other syntax
+
+**Signal.** Asked "which config files hold credentials?", I grepped the files
+and ran the output through `sed -E 's/(:\s*").*(")/\1<REDACTED>\2/'`. It matched
+`key: "value"`. The YAML in question used `key: value` — no quotes — so the
+whole live value printed (Aliyun AccessKey + secret, Cloudflare token) into the
+tool output and the session transcript.
+
+**Rule.** Two failures in one line: quoting the file at all, and writing a
+redaction rule for the syntax you assumed rather than the syntax on disk. Print
+**key names only** — `grep -oE '^[[:space:]]*[A-Za-z0-9_.-]+:'` — and get the
+*count* of value-shaped lines separately, never the values.
+
+**Verify the redaction, do not trust it.** After any redaction, assert the
+output holds no candidate value, e.g. compare the set of secret-looking tokens
+in the output against the ones in the input:
+
+```bash
+# tokens present in the file but absent from the (redacted) output
+comm -13 <(grep -oE '[A-Za-z0-9_+/=-]{24,}' /tmp/out | sort -u) \
+         <(grep -oE '[A-Za-z0-9_+/=-]{24,}' "$f" | sort -u) | wc -l
+```
+
+A non-empty result means the output still contains values the file had. Run it
+before showing the output, not after. Unquoted YAML, `.env` (`KEY=value`),
+JSON (`"key": "value"`) and TOML (`key = "value"`) all need different rules;
+only a key-name-only query is syntax-independent.
