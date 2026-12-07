@@ -74,6 +74,22 @@ Rules that keep the board trustworthy:
 - A task that spans two projects lives in the project that has to change; the
   other one gets a comment pointing at it.
 
+## Language and rich text
+
+- Task titles, descriptions and comments are **written in Chinese**. Code,
+  commands, paths, identifiers (`H-038`, `B-backlog`), product names, dates,
+  numbers and log strings stay verbatim inside the Chinese sentence.
+- Descriptions are markdown. The CLI sends/reads them with `?format=markdown`
+  (Vikunja stores rich text as HTML, so this is what makes the board render
+  bold, lists and inline code). If you call the API yourself:
+  - keep `?format=markdown` on `GET`, on `POST`, and on `PUT`;
+  - a plain `PATCH` silently ignores the parameter and stores markdown as
+    literal text — edit descriptions through `eqr-task update --desc` (it uses
+    PUT) or by hand with PUT;
+  - wrap angle-bracket placeholders such as `<dataDir>` in backticks: the
+    renderer drops raw HTML, and an unescaped token makes the paragraph
+    disappear from the board.
+
 ## References
 
 `eqr-task` accepts three forms, and only the first is a real id:

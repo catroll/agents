@@ -297,6 +297,16 @@ and the session list still own nothing.
 - New work: `eqr-task add --project H --title "..." --priority P2 --label B...
   --desc "Done when: ..."`. Write the "done when" and the evidence pointer into
   the description; a task without them is not ready to start.
+- **Write task content in Chinese** (titles, descriptions, comments, labels
+  added for prose). Keep code, commands, paths, identifiers, product names,
+  dates, numbers and log strings verbatim — translate the prose around them,
+  never the tokens. The board was translated on 2026-12-07 and stays that way.
+- Descriptions are markdown: `eqr-task` sends and reads them with
+  `?format=markdown`, so the server stores HTML and the UI renders the
+  formatting. If you touch the API directly, keep the parameter on reads and
+  writes — a plain `PATCH` ignores it and stores markdown as literal text — and
+  put angle-bracket placeholders like `<dataDir>` inside backticks, because the
+  renderer drops raw HTML.
 - A durable decision taken in the chat goes onto the board (task description or
   comment) before the reply, and a plan's progress lives in its owning document
   (roadmap, design doc, task description) — see the next section.
