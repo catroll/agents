@@ -376,8 +376,8 @@ each produced; a turn that hit nothing says so in one line and writes no file.
 
 Write a lesson only when a later run would do the wrong thing without it and no
 existing lesson covers the same signal — search `~/.agents/lessons/INDEX.md`
-for the error string first. Where and how to write it is the Lessons section
-below.
+for the error string first. The Lessons section below covers where and how to
+write it.
 
 In the reply, name the file written; when nothing was written, say whether the
 turn hit nothing or an existing lesson covers it, and name that lesson.
@@ -435,7 +435,7 @@ trigger, the file is the procedure, the commands and the negative results.
 - **One line per lesson, ending at the file name.** Lead with the exact error
   string or command; the action stays in the file. Every lesson file has exactly
   one line — a file with no line never fires.
-- **Global** (this machine, a tool, a sandbox, a protocol, an any-project
+- **Global** (this machine, a tool, a sandbox, a protocol, or any-project
   method): body in `~/.agents/lessons/YYYYMMDD-<slug>.md`, line in `INDEX.md`.
   **Project** (this code, schema, domain): the project's `docs/lessons/`. A
   general lesson from a specific incident goes in both, each linking to the
