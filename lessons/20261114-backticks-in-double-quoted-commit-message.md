@@ -33,3 +33,11 @@ After any commit message containing backticks, `$`, or `!`, verify it with
 
 Never `git push` first and discover this later: amending is only safe while the
 commit is unpushed.
+
+**Same trap outside git.** `eqr-task note H-8 "… `https://*.eqr.hosts.d3v.cn`
+…"` printed `bash: 行 1: https://*.eqr.hosts.d3v.cn: 没有那个文件或目录` and
+stored the sentence with the URL removed — the note "succeeded", so the loss is
+invisible unless the task is re-read. The board stores Markdown, so code spans
+are the normal way to write identifiers there; quote the whole argument with
+single quotes (`eqr-task note H-8 '… `x` …'`) or use `--desc-file`. Re-read the
+task (`eqr-task show`) after any note that mentions backticks, `$` or `!`.
