@@ -11,6 +11,8 @@ pointer.
 
 - Size gate: under ~32 KB; an edit that would exceed it shrinks or moves an
   existing section first.
+- Lessons stays a pointer: the trigger index lives in `lessons/INDEX.md`, never
+  in this file.
 
 ## Owner identity
 
@@ -85,31 +87,29 @@ and not executed together.
 
 ## Build vs adopt: search GitHub before writing it
 
-Before implementing a new feature, treat "write it ourselves" as the option
-that must be justified, not the default. A matching open-source project is
-evaluated first.
+Writing it ourselves is the option to justify, not the default: evaluate a
+matching open-source project first.
 
-- **Search before coding.** Run one retrieval on GitHub with the feature's own
-  nouns plus the stack, e.g.
+- **Search before coding.** One retrieval on GitHub with the feature's own nouns
+  plus the stack:
   `python ~/Projects/StdEnv/scripts/githubtoy.py "<topic> language:<go|ts|py> stars:>1000 pushed:>YYYY-MM-DD" --without-shields`.
   `pushed:>` carries the "updated within the last 3 months" cut.
 - **Adopt for evaluation** when the repo matches the stack, has real adoption
-  (stars high for the niche, not a vanity number) and is actively developed — a
-  release or real commit within the last 3 months. Activity is judged on
-  releases and commits, not on a pushed date alone (a CI bot also pushes).
+  for its niche, and is active — a release or real commit within 3 months.
+  Judge activity on releases and commits, not a pushed date (a CI bot pushes).
 - **Evaluate means a written comparison**, not a reflex yes: license, bus
   factor, security history and open critical issues, fit of the extension
   points, integration or fork cost, and what the project would still own.
-  Record the verdict and the reason where the decision is made (ADR, plan,
-  issue, PR) — the same rule as the version paragraph below.
-- **Build only after that check failed**, or when the comparison is written down
-  and the trade-off is stated: the feature is the product; the upstream cannot
-  be extended without a fork; the license blocks distribution; or the
-  dependency costs more than the feature (heavy stack, several unmaintained
-  transitive deps, a second datastore to operate).
-- A project that was already evaluated once is not re-litigated every turn:
-  the recorded verdict is the answer until the facts change (new major, project
-  archived, requirement moved).
+  Record the verdict where the decision is made (ADR, plan, issue, PR) — the
+  same rule as the version paragraph below.
+- **Build only after that check failed**, or with the trade-off written down:
+  the feature is the product; the upstream cannot be extended without a fork;
+  the license blocks distribution; or the dependency costs more than the
+  feature (heavy stack, unmaintained transitive deps, a second datastore to
+  operate).
+- A project already evaluated is not re-litigated every turn: the recorded
+  verdict is the answer until the facts change (new major, archived,
+  requirement moved).
 
 ## Tech stack selection: newest well-maintained option wins
 
@@ -309,15 +309,13 @@ sudo -n eqr-ops k3s-cleanup
 
 ## Tasks live in the Winnie board, driven by `eqr-task`
 
-The cross-session task list is the Winnie board, not a file tree. `~/.agents/todo/`
-was imported into it on 2026-12-07 and removed. Since 2026-12-08 the board is
-served by `winnie-projects` (the console's Projects page, API `/api/v1/projects`)
-instead of the separate Vikunja deployment; the data was migrated with
-`scripts/import-vikunja.py` and the old board is kept read-only for 30 days as
-the rollback. `eqr-task` is unchanged as a command
-(`~/.local/bin/eqr-task`, source `~/Projects/Mine/winnie/packages/winnie-projects/src/winnie_projects/cli.py`,
-installed by `make eqr-task-install`). The chat and the session list still own
-nothing.
+The cross-session task list is the Winnie board, not a file tree; `~/.agents/todo/`
+is gone. The board is served by `winnie-projects` (the console's Projects page,
+API `/api/v1/projects`), migrated from Vikunja with `scripts/import-vikunja.py`;
+the old board stays read-only until 2027-01-07 as the rollback. Drive it with
+`eqr-task` (`~/.local/bin/eqr-task`, source in
+`~/Projects/Mine/winnie/packages/winnie-projects/`, `make eqr-task-install`).
+The chat and the session list own nothing.
 
 - One project per repository or system; the project identifier is the old
   prefix (`H`, `MNY`, `VK`, `STD`, ...). Imported tasks keep the old id in the
@@ -376,22 +374,10 @@ updated the same turn it starts, finishes or blocks. A reply is not the record.
 Confirmed 2026-11-13. End every turn with the problems it hit and the lesson
 each produced; a turn that hit nothing says so in one line and writes no file.
 
-Write a file only when a later run would do the wrong thing without it, and no
-existing lesson covers the same signal — search both lessons directories for the
-error string first.
-
-- **Global** (this machine, a tool, a sandbox, a protocol, any-project method):
-  body in `~/.agents/lessons/YYYYMMDD-<slug>.md`, plus one bullet in
-  `~/.agents/lessons/INDEX.md` — the global memory. **Project** (this code,
-  schema, domain): the project's `docs/lessons/`; a general lesson from a
-  specific incident goes in both, each linking to the other.
-- **Write the generalisable part, not the incident**: "a guard that returns nil
-  on a missing name turns a typo into a silent no-op", not "the demo migration
-  used the wrong name".
-- **Never "be more careful".** Name the missed signal and the check that catches
-  it next time; a check that can be a test is one. Record negative results and
-  the exact command, path or error string.
-- A lesson does not replace the weekly work note.
+Write a lesson only when a later run would do the wrong thing without it and no
+existing lesson covers the same signal — search `~/.agents/lessons/INDEX.md`
+for the error string first. Where and how to write it is the Lessons section
+below.
 
 In the reply, name the file written; when nothing was written, say whether the
 turn hit nothing or an existing lesson covers it, and name that lesson.
@@ -441,13 +427,25 @@ commit, or a command line (pass the token with `-H @file`, not `-H "…"`).
 
 ## Lessons
 
-When a failure matches a bullet, read the named file before changing code, config or the diagnosis: the bullet is the trigger; the file is the procedure, the commands and the negative results.
+**Trigger index: `~/.agents/lessons/INDEX.md`** — one line per lesson, appended
+in the order learned. Read it when a failure is not obviously covered, then read
+the named file before changing code, config or the diagnosis: the line is the
+trigger, the file is the procedure, the commands and the negative results.
 
-**Trigger index: `~/.agents/lessons/INDEX.md`** — one line per lesson, appended in the order learned. The main file keeps only this pointer; read the index when the failure is not obviously covered.
-
-Append one bullet to the index, and put the body in `~/.agents/lessons/YYYYMMDD-<slug>.md` — the date is the day learned; an existing file without a date prefix keeps its name. Lead with the exact error string or command, keep it to one line and end at the file name; the file carries the action. Delete a lesson by removing its bullet and the file together.
-
-- **Global** (this machine, a tool, a sandbox, a protocol, any-project method): body in `~/.agents/lessons/YYYYMMDD-<slug>.md`, plus one bullet in `INDEX.md` — the global memory. **Project** (this code, schema, domain): the project's `docs/lessons/`; a general lesson from a specific incident goes in both, each linking to the other.
-- **Write the generalisable part, not the incident**: "a guard that returns nil on a missing name turns a typo into a silent no-op", not "the demo migration used the wrong name".
-- **Never "be more careful".** Name the missed signal and the check that catches it next time; a check that can be a test is one. Record negative results and the exact command, path or error string.
-- A lesson does not replace the weekly work note.
+- **One line per lesson, ending at the file name.** Lead with the exact error
+  string or command; the action stays in the file. Every lesson file has exactly
+  one line — a file with no line never fires.
+- **Global** (this machine, a tool, a sandbox, a protocol, an any-project
+  method): body in `~/.agents/lessons/YYYYMMDD-<slug>.md`, line in `INDEX.md`.
+  **Project** (this code, schema, domain): the project's `docs/lessons/`. A
+  general lesson from a specific incident goes in both, each linking to the
+  other.
+- **Write the generalisable part, not the incident**: "a guard that returns nil
+  on a missing name turns a typo into a silent no-op", not "the demo migration
+  used the wrong name".
+- **Never "be more careful".** Name the missed signal and the check that catches
+  it next time; a check that can be a test is one. Record negative results and
+  the exact command, path or error string.
+- Name the file `YYYYMMDD-<slug>.md` by the day learned; an existing file without
+  a date prefix keeps its name. Delete a lesson by removing its line and the file
+  together. A lesson does not replace the weekly work note.
