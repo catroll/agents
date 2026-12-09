@@ -415,6 +415,30 @@ request.
 - **Coverage:** `~/Documents/Mine`, `~/Projects/Mine/WLB` (excluding `tools/`),
   `~/Projects/Mine/staticize/media/articles`; `.txt`/`.md` only.
 
+## ntfy push topics
+
+Five topics are tracked on the public `ntfy.sh` server. The topic name is the
+only access control there, so treat it as a secret: never put it in a report, a
+commit, or a command line (pass the token with `-H @file`, not `-H "…"`).
+
+| Topic | Use |
+| --- | --- |
+| `woody` | Personal, general messages — **the default** |
+| `woodynotice` | Automated programs and scheduled jobs |
+| `woodylogin` | System login only |
+| `woodyddns` | DDNS only |
+| `sendcloud` | Company business |
+
+- A topic named in the request always wins, listed or not; use it without asking.
+- Nothing named: `woody`.
+- Choose by **source**, not by subject: a timer, watcher or script reports on
+  `woodynotice`; a login hook on `woodylogin`; an answer to something asked in
+  chat is personal and goes to `woody`.
+- Existing wiring: `~/.config/update-check.env` (`NTFY_TOPIC_URL`,
+  `NTFY_TOKEN`) and `~/Projects/Mine/winnie/apps/api/.env`
+  (`WINNIE_NTFY_TOPIC`) both point at `woodynotice`; the other topics differ
+  only in the URL path.
+
 ## Lessons
 
 When a failure matches a bullet, read the named file before changing code, config or the diagnosis: the bullet is the trigger; the file is the procedure, the commands and the negative results.
