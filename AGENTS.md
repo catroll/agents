@@ -85,23 +85,40 @@ and not executed together.
 - Write the remaining steps onto the task board (`eqr-task`) with the evidence
   pointer so nothing depends on remembering this conversation.
 
-## Build vs adopt: search GitHub before writing it
+## Build vs adopt: fork or wrap an existing project before writing a new one
 
-Writing it ourselves is the option to justify, not the default: evaluate a
-matching open-source project first.
+A new project requirement starts from existing open-source code, not from an
+empty directory. Greenfield writing is the exception to justify in writing.
 
 - **Search before coding.** One retrieval on GitHub with the feature's own nouns
   plus the stack:
   `python ~/Projects/StdEnv/scripts/githubtoy.py "<topic> language:<go|ts|py> stars:>1000 pushed:>YYYY-MM-DD" --without-shields`.
   `pushed:>` carries the "updated within the last 3 months" cut.
+- **Three levels, in this order — stop at the first that ships the need:**
+  1. **Wrap**: run a config-driven app over the target data (a static-site
+     generator pointed at the directory, a file server with a template hook).
+     You own a thin adapter, not the product.
+  2. **Fork / second development**: take the closest maintained project and
+     change it. Cheapest when the fork point matches the stack and the missing
+     features are additive (a theme, a route, a config key) rather than a
+     rewritten core.
+  3. **Write it**: only when 1 and 2 both fail, naming the requirement that
+     broke them.
+  Say which level was chosen and why in the same document as the verdict.
 - **Adopt for evaluation** when the repo matches the stack, has real adoption
   for its niche, and is active — a release or real commit within 3 months.
   Judge activity on releases and commits, not a pushed date (a CI bot pushes).
+  An **archived upstream is not a veto**: check its forks for one with recent
+  commits before writing it off.
 - **Evaluate means a written comparison**, not a reflex yes: license, bus
   factor, security history and open critical issues, fit of the extension
-  points, integration or fork cost, and what the project would still own.
+  points, integration or fork cost, and what the project would still own. For
+  a fork, also name the files/LOC we rewrite and how upstream changes return.
   Record the verdict where the decision is made (ADR, plan, issue, PR) — the
   same rule as the version paragraph below.
+- **Prove the fit on the real data**, not a demo: run the chosen level once
+  against the actual directory or corpus, time it, and hit its failure mode.
+  Put those numbers in the decision; a comparison without a run is a guess.
 - **Build only after that check failed**, or with the trade-off written down:
   the feature is the product; the upstream cannot be extended without a fork;
   the license blocks distribution; or the dependency costs more than the
