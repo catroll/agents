@@ -16,3 +16,13 @@
 4. **Commit explicit paths**, never `git add docs/<newdir>/` — that would have committed another session's half-finished chapters.
 
 Negative result worth keeping: the second session's files were complete and correct; the only defect was mine to avoid — scoping, not the other work.
+
+## Second signal: `origin/<branch>` moves without you
+
+At 09:37 a commit of mine landed locally; at 09:38 `git reflog show origin/master` recorded `update by push` for that same commit. I never ran `git push` — the parallel session pushing the shared directory pushed everything on the branch, mine included. So `git rev-list --count @{u}..HEAD` reading `0` is **not** evidence that my work is unpushed: it can mean someone else pushed it.
+
+Check before reporting push state:
+
+1. `git reflog show origin/<branch> -n 5` — `update by push` with your commit on top, and you did not push, means another actor did.
+2. `stat -c '%y' .git/refs/remotes/origin/<branch>` — a ref mtime after your commit time confirms it.
+3. When reporting, say who pushed: "commit X is on origin (the parallel session pushed it; I did not)" beats "3 commits unpushed" or "already pushed".

@@ -159,3 +159,26 @@ commit is wasted work, and the resulting "lesson" would teach the wrong thing
 (that a pushed commit with someone else's message is suspicious). Record the
 attribution in the work note instead — `commit <hash>, pushed by the owner by
 hand` — so the next session does not repeat the investigation.
+
+## 2026-12-10: `git commit --amend` targets HEAD, not "my commit"
+
+Symptom: `git commit --amend --no-edit` was run seconds after my own commit, and
+the resulting HEAD had **someone else's subject line** (`Record handing the
+relay session to the panel`) with my file folded into it. In between, the other
+session committed on top, so HEAD had moved and `--amend` rewrote *their* commit
+— no error, exit 0.
+
+Repair (keeps both sides):
+
+```sh
+git reflog -5                 # find the other session's pre-amend sha
+git reset --soft <their-sha>  # HEAD back to their commit; index keeps my delta
+git diff --cached --stat      # must list only my files
+git commit -m "..."           # my change becomes its own commit
+git show --stat <their-sha>   # confirm their commit still has its files
+```
+
+Rules for a shared tree: never `--amend` unless `git log -1 --format=%s` still
+shows *your* subject; re-read `git log -1` before any history rewrite; prefer a
+new commit over an amend; if you must amend, capture the sha first and compare
+`git rev-parse HEAD` against it in the same command.

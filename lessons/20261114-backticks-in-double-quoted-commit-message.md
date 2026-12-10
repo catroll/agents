@@ -41,3 +41,14 @@ invisible unless the task is re-read. The board stores Markdown, so code spans
 are the normal way to write identifiers there; quote the whole argument with
 single quotes (`eqr-task note H-8 '… `x` …'`) or use `--desc-file`. Re-read the
 task (`eqr-task show`) after any note that mentions backticks, `$` or `!`.
+
+**It bit again on 2026-12-10, in a note that also carried a command.** Writing
+`eqr-task note E-10 "… 装成功后 … 修法：`sudo bash …/install.sh install`"` did not
+just drop text: the shell *ran* both backticked commands first
+(`sudo -n eqr-ops caddy-config-put` with an empty stdin, refused; `sudo bash
+…/install.sh install`, no terminal) and then stored the sentence with the gaps.
+The previous occurrence lost a URL, which is harmless; a backticked *command* is
+an execution. Two habits: never interpolate command text into a double-quoted
+argument (single-quote it, or write the command without spanning it in
+backticks), and treat any stderr during `eqr-task note` as a signal that
+something ran — the note itself still reports success.
