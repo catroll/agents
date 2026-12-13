@@ -237,6 +237,13 @@ week's Monday.
   two unrelated pieces of work on the same project. Evidence (commit ids, test
   counts, field names, decisions) goes into an indented list under the line or
   into the linked note, never into the summary sentence.
+- **The summary line is one sentence, at most 120 characters** (confirmed
+  2026-12-13). Write the evidence into `--note` when adding the line
+  (`sc add … --note $'- …\n- …'`) so it never has to be split afterwards.
+  `sc list`, `sc show` and `sc parse` warn when a line's text exceeds 120
+  characters; that warning is a defect, not noise: shorten the line to the one
+  thing that moved and move the rest into the indented block, or into a linked
+  `YYYYMMDD-<slug>.md` when it does not fit bullets.
 - Only fixed routines carry the recurring tags (2026-11-17): `[每天]` daily,
   `[周X]` weekly on that weekday; a one-off investigation, release, meeting or
   task takes neither.
