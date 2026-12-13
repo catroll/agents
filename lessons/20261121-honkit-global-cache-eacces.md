@@ -34,3 +34,16 @@ that "looks built" is worse than no book: pages silently go missing.
 lesson covered a package-relative cache path.
 
 Date learned: 2026-11-21.
+
+## Update 2026-12-10 — `serve` is stricter than `build`
+
+Under `honkit serve` the same EACCES is fatal: `generatePages` rejects inside a
+`Promise.all`, the process exits before it binds, and the client sees no server
+at all (curl `000`) with no "Serving book on" line. `build` only prints the
+error and leaves a usable `_book/`, which is why the two commands disagree.
+
+Confirmed fix on `honkit` 8.1.0 (newest stable; the global one was 6.2.5) with
+`honkit-plugin-mermaid` 0.1.4 as a local devDependency — a newer major than the
+global install is fine, check the plugin's `engines.honkit` first. Mermaid needs
+the plugin because `@honkit/honkit-plugin-highlight` only logs
+`Unknown language: "mermaid"` and downgrades the block to plain text.

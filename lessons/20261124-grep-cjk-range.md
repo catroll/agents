@@ -26,6 +26,11 @@ python3 -c "import re,sys;print(len(re.findall(r'[\u4e00-\u9fff]',open(sys.argv[
 
 `LC_ALL=C` makes the range "work" by comparing bytes, so it can match a stray
 UTF-8 lead byte without the character being there — do not use it for this.
+The same byte-mode trap bites `\x{..}`: `LC_ALL=C grep -rlP '\x{00A0}'` lists
+2395 files because `0xA0` is a UTF-8 continuation byte inside many CJK
+characters. A character grep is a presence hint, never a census — and when two
+counts disagree, check the files' mtimes before blaming the tool: here another
+process rewrote the 53 articles between the two counts.
 
 **The check.** A measurement command that prints nothing and exits non-zero is
 a failed measurement, not a zero. Before reporting a count from a loop, print

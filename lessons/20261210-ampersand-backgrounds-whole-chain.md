@@ -22,3 +22,12 @@ one invocation.
 same call (`cat config.json`) instead of only asserting on the rendered output — a
 stale file and a code bug produce the same page, and only one of them is real.
 Confirm the server reads it by touching the file in a *separate* call and re-curling.
+
+**The stray file outlives the call.** A write that lands in the wrong directory
+leaves an untracked file there. Nothing breaks, so it survives for hours, and the
+next blanket `git add` in that repo commits it under whatever message the real
+change had — the evidence of the mistake is then a tracked file that looks
+intentional. End a turn that wrote anything with `git ls-files -o
+--exclude-standard` at the repo root, and treat a config file sitting beside a
+project root (rather than inside it) as this bug's fingerprint until proven
+otherwise.
