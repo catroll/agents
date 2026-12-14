@@ -97,6 +97,24 @@ task (comment or `done`), then update `requirements` / `roadmap` on the project
 if the change moved them. Do not leave the requirement list in the conversation
 or a scratch file.
 
+### If the project does not exist yet
+
+The board is still the home. `eqr-task projects` lists what exists, and
+`project show` names the known projects when nothing matches. Create the entry
+before recording anything:
+
+```sh
+eqr-task project create --name "New system" --identifier NW --kind software \
+    --description-file /tmp/desc.md --requirements-file /tmp/req.md \
+    --roadmap-file /tmp/roadmap.md --lessons-file /tmp/lessons.md
+```
+
+One project per repository or system. A duplicate name or prefix is refused
+with the existing project's key; use `eqr-task project update` on that one
+instead. Never park the requirements in a `TODO.md`, a README or the chat
+"until the project exists" — the board entry is the first step, not a later
+cleanup.
+
 ## References
 
 | Form | Meaning |

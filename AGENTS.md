@@ -389,6 +389,11 @@ them and continue the unfinished work without this session.
 - Read first: `eqr-task project show H` prints description, requirements,
   roadmap and lessons with the task counts; `eqr-task list --open --project H`
   prints the work.
+- If the board has no project for the repository or system, create it first:
+  `eqr-task project create --name "..." --identifier XX --kind ...`. A duplicate
+  name or prefix is refused and names the existing project. Never park the
+  requirements in a README, a `TODO.md` or the chat "until the project exists":
+  one project per repository/system, and the board entry is the first step.
 - Update with `eqr-task project update H --requirements-file …
   --roadmap-file … --lessons-file …` (also `--description-file`). Prefer the
   file forms: a plan is not worth shell-quoting.
