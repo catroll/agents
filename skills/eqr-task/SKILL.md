@@ -1,15 +1,16 @@
 ---
 name: eqr-task
 description: Read and update the host's project management (Winnie's board) from
-  the shell — projects, groups/versions, tasks, labels, comments, history, trash
-  and each project's five Markdown bodies. Use whenever a request names a
+  the shell — projects, groups/versions, tasks, labels, comments, history, trash,
+  each project's four Markdown bodies and its list of memo documents. Use
+  whenever a request names a
   project, asks what is planned or open, asks to add/finish/annotate a task, or
   when you need to record work, evidence, a blocker, a decision or project
   memory. The board is the single task list and project record on this machine;
   there is no todo directory and no second project store.
 whenToUse: Starting work on a project, checking what is open, creating a project
   or a task, recording progress or evidence, closing a task, writing project
-  requirements/roadmap/lessons/memo, or answering "what is next".
+  requirements/roadmap/lessons, adding a memo, or answering "what is next".
 ---
 
 # eqr-task — Winnie project management
@@ -39,7 +40,8 @@ version an agent needs.
 | Project | one per repository or system; identifier = the old prefix (`H`, `MNY`, `VK`, `STD`, `E`…); optionally absent, then keys are `#7` |
 | Project kind | `general` or `software`; software only shows a group as a "version" |
 | Project status | `active` \| `paused` \| `done` \| `archived`; archived leaves the default list |
-| Project info | five Markdown bodies: description, requirements, roadmap, lessons, memo |
+| Project info | four Markdown bodies: description, requirements, roadmap, lessons |
+| Memos | a list of documents per project (title + Markdown body), agent working memory outside the repo |
 | Group | an ordered bucket of tasks; a version or a phase. Deleting it returns its tasks to the backlog |
 | Task key | `<identifier>-<number>`, e.g. `H-12`; the number grows per project and is never reused |
 | Old ids | imported tasks keep their old id in the title (`H-038 · …`) and that id is recorded as an alias |
@@ -60,12 +62,17 @@ version an agent needs.
 eqr-task projects                                  # open/total per project
 eqr-task project create --name "New system" --identifier NW --kind software \
     --description-file /tmp/desc.md --requirements-file /tmp/req.md \
-    --roadmap-file /tmp/roadmap.md --lessons-file /tmp/lessons.md \
-    --memo-file /tmp/memo.md
-eqr-task project show WN                           # five bodies + task counts
+    --roadmap-file /tmp/roadmap.md --lessons-file /tmp/lessons.md
+eqr-task project show WN                           # four bodies + memo list + counts
 eqr-task project update WN --requirements-file /tmp/req.md \
-    --roadmap-file /tmp/roadmap.md --lessons-file /tmp/lessons.md \
-    --memo-file /tmp/memo.md
+    --roadmap-file /tmp/roadmap.md --lessons-file /tmp/lessons.md
+
+# memos are a document list, not a fifth body
+eqr-task memo list --project WN
+eqr-task memo add --project WN --title "当前上下文" --body-file /tmp/memo.md
+eqr-task memo show --project WN "当前上下文"
+eqr-task memo update --project WN "当前上下文" --body-file /tmp/memo.md
+eqr-task memo delete --project WN "当前上下文" --yes
 
 # tasks
 eqr-task list --open                               # everything unfinished, all projects
@@ -85,14 +92,14 @@ Every read command takes `--json`. `add` and `update` accept `--desc-file` to
 avoid shell-quoting a long description — prefer it for anything with backticks.
 Every project body has a `-file` variant for the same reason.
 
-## 3. Project information: five Markdown bodies
+## 3. Project information: four Markdown bodies
 
 The board is the one place where a project's requirements and execution status
-live. A task is one piece of work; the five bodies are what a later agent reads
+live. A task is one piece of work; the four bodies are what a later agent reads
 to understand the whole effort and continue it. Keep them in step with the
 tasks — a task marked done beside a stale roadmap is not done.
 
-`eqr-task project show <ref>` prints all five. `eqr-task project update <ref>`
+`eqr-task project show <ref>` prints all four. `eqr-task project update <ref>`
 writes them; each accepts a literal value or a file:
 
 | Body | What belongs there |
@@ -101,10 +108,9 @@ writes them; each accepts a literal value or a file:
 | `--requirements` / `--requirements-file` | The requirement checklist. One per line: `- [ ] R1: …` open, `- [x] R1: …` met. Keep the id stable so a task comment can quote it. |
 | `--roadmap` / `--roadmap-file` | The plan: phases, versions and what has actually shipped. Task progress is computed from the board, not from this text. |
 | `--lessons` / `--lessons-file` | Only what this project itself taught (schema, commands, failure modes). A lesson any project would repeat goes to `~/.agents/lessons/` with its `INDEX.md` line. |
-| `--memo` / `--memo-file` | **Working memory that cannot live in the project repository**: machine-local paths, external links, open questions, investigation shape, what was tried. Agents may add to it on their own initiative. It is not requirements, a plan or a lessons file, and it never holds secrets, tokens or credentials. |
 
 `--status` and `--kind` are accepted by the update command. An empty string
-clears a body (`--roadmap ""`); omit the flag to leave it alone. All five are
+clears a body (`--roadmap ""`); omit the flag to leave it alone. All four are
 Markdown and are written in Chinese, like task text, with code, paths and
 identifiers verbatim.
 
@@ -113,19 +119,37 @@ Each flag **replaces the whole body**, it does not append: read
 back. Two sessions editing the same document still last-write-wins, so keep the
 read and the write in one turn.
 
-### The memo is the agent's own memory
+### Memos: a document list, not a fifth body
 
-Use the memo when a fact matters to this project but does not belong in its
-repository: a host-local path, an external URL, a half-formed question, the
-commands that reproduced an investigation, a decision still in progress. Write
-it in short bullets; append a dated line when it changes.
+A project has a list of memo documents, each with a title, a Markdown body and
+its own timestamps. They are the agent's own memory: use one when a fact
+matters to this project but does not belong in its repository — a host-local
+path, an external URL, a half-formed question, the commands that reproduced an
+investigation, a decision still in progress.
 
-- A requirement belongs in `requirements`, a plan in `roadmap`, a durable lesson
-  in `lessons`; the memo is not a fifth place to duplicate them.
-- No secrets. The vault is the only home for a secret; the memo may point at a
+```sh
+eqr-task memo list --project WN
+eqr-task memo add --project WN --title "当前上下文" --body-file /tmp/memo.md
+eqr-task memo show --project WN "当前上下文"
+eqr-task memo update --project WN "当前上下文" --title "当前上下文（更新）"
+eqr-task memo update --project WN "当前上下文（更新）" --body-file /tmp/memo.md
+eqr-task memo delete --project WN "当前上下文（更新）" --yes
+```
+
+`project show` lists memo titles, ids and timestamps but not their bodies, so a
+handoff reads the list and opens only what looks relevant. A memo reference is
+a UUID, a unique id prefix (four characters or more), an exact title or a
+unique title substring.
+
+- One memo per topic. A requirement belongs in `requirements`, a plan in
+  `roadmap`, a durable lesson in `lessons`; do not duplicate them in a memo.
+- A memo update replaces the whole body; `--title` alone leaves the body alone.
+- Deleting requires `--yes`; memos have no trash. Prefer updating a memo over
+  deleting it, and delete only content that is wrong or obsolete.
+- No secrets. The vault is the only home for a secret; a memo may point at a
   vault entry, never contain its value.
-- The owner can read and edit the memo; it is not a hidden scratchpad. Keep it
-  useful to the next agent.
+- The owner can read and edit every memo; it is not a hidden scratchpad. Keep
+  it useful to the next agent.
 
 ### If the project does not exist yet
 
@@ -136,8 +160,7 @@ before recording anything:
 ```sh
 eqr-task project create --name "New system" --identifier NW --kind software \
     --description-file /tmp/desc.md --requirements-file /tmp/req.md \
-    --roadmap-file /tmp/roadmap.md --lessons-file /tmp/lessons.md \
-    --memo-file /tmp/memo.md
+    --roadmap-file /tmp/roadmap.md --lessons-file /tmp/lessons.md
 ```
 
 One project per repository or system. A duplicate name or prefix is refused
@@ -173,7 +196,7 @@ table in `docs/projects.md` is the complete API surface.
 A **project reference** is matched by identifier first, then exact name, then a
 unique substring. An ambiguous substring is refused with the candidates; use the
 identifier. The same reference works for `project show/update`, `list --project`
-and `add --project`.
+`add --project` and every `memo` command's `--project`.
 
 A **task reference** is a key (`H-27`), an older id (`H-038`, resolved through
 the alias table) or a UUID. Two projects may hold the same old id (`ST-005`
@@ -206,10 +229,11 @@ The aggregate list filters on the server:
      comment naming the concrete blocker.
 4. **Keep the project record honest.** When the change moved a requirement or a
    phase, update `requirements` / `roadmap` in the same turn. Put project-only
-   knowledge in `lessons`, working context that cannot live in the repo in
-   `memo`.
-5. **Hand off.** A new agent needs only `project show X` + `list --open
-   --project X`; do not leave the plan only in the conversation.
+   knowledge in `lessons`, and working context that cannot live in the repo in
+   a memo document (`eqr-task memo add`).
+5. **Hand off.** A new agent needs `project show X` (four bodies + memo list) and
+   `list --open --project X`; open a memo with `memo show` when its title looks
+   relevant. Do not leave the plan only in the conversation.
 
 Work open `P0` first, then `P1`, then the earliest due date. The batch label
 (`B<YYYYMMDD>-<slug>`, or `B-backlog`) only orders work inside one project.
@@ -242,6 +266,9 @@ change.
 | `the 30-day restore window has closed` | a restore after the trash window | the task is gone; recreate it |
 | `project name is ambiguous` | a substring matches several projects | use the identifier |
 | `no project matches …` | the project was never created | `eqr-task project create --name … --identifier …` |
+| `no memo matches …` | the memo was never added, or the ref is wrong | `eqr-task memo list --project X` |
+| `memo title is ambiguous` | several titles contain the substring | use the memo id or a four-character id prefix |
+| `pass --yes to delete a memo` | memos have no trash and delete is permanent | pass `--yes` only after confirming the content is obsolete |
 
 - The client: `packages/winnie-projects/src/winnie_projects/cli.py`;
   `winnie_api.cli.token` mints/lists/revokes tokens.

@@ -374,10 +374,10 @@ The chat and the session list own nothing.
 
 ### Requirements and execution status live on the project, not only in the chat
 
-Every board project carries five Markdown bodies, written in Chinese like the
-tasks, and they are its memory: another agent must be able to read them and
-continue without this session. The bodies, their formats and the create/update
-commands are the `eqr-task` skill and
+Every board project carries four Markdown bodies (description, requirements,
+roadmap, lessons) and a list of memo documents, written in Chinese like the
+tasks. They are its memory: another agent must be able to read them and continue
+without this session. The formats and commands are the `eqr-task` skill and
 `~/Projects/Mine/winnie/docs/projects.md`.
 
 - Read `eqr-task project show <ref>` before planning, and `eqr-task list --open
@@ -388,6 +388,11 @@ commands are the `eqr-task` skill and
 - Update the task and the bodies it moves in the same turn work starts,
   finishes, blocks or changes scope; a done task beside a stale roadmap is not
   done.
+- Memos are a document list, not a fifth body: an agent may add one on its own
+  with `eqr-task memo add --project … --title … --body-file …`; read one with
+  `memo show`. A memo is not a requirements list, a plan or a lesson, and it
+  never holds a secret — point at the vault entry, not its value. Deleting
+  needs `--yes` because memos have no trash.
 - A lesson any project would repeat goes to `~/.agents/lessons/` with its
   `INDEX.md` line, not into the project's `lessons` body.
 
