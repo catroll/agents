@@ -382,21 +382,21 @@ The chat and the session list own nothing.
 
 ### Requirements and execution status live on the project, not only in the chat
 
-Every project on the board carries four Markdown bodies, written in Chinese like
+Every project on the board carries five Markdown bodies, written in Chinese like
 the tasks. They are the project's memory: another agent must be able to read
 them and continue the unfinished work without this session.
 
 - Read first: `eqr-task project show H` prints description, requirements,
-  roadmap and lessons with the task counts; `eqr-task list --open --project H`
-  prints the work.
+  roadmap, lessons and memo with the task counts; `eqr-task list --open
+  --project H` prints the work.
 - If the board has no project for the repository or system, create it first:
   `eqr-task project create --name "..." --identifier XX --kind ...`. A duplicate
   name or prefix is refused and names the existing project. Never park the
   requirements in a README, a `TODO.md` or the chat "until the project exists":
   one project per repository/system, and the board entry is the first step.
 - Update with `eqr-task project update H --requirements-file …
-  --roadmap-file … --lessons-file …` (also `--description-file`). Prefer the
-  file forms: a plan is not worth shell-quoting.
+  --roadmap-file … --lessons-file … --memo-file …` (also `--description-file`).
+  Prefer the file forms: a plan is not worth shell-quoting.
 - `requirements` is a checklist: `- [ ] R1: …` is open, `- [x] R1: …` is met.
   Keep the requirement id stable so a task comment can quote it.
 - `roadmap` is the plan and the narrative of what has shipped. Progress is
@@ -404,9 +404,17 @@ them and continue the unfinished work without this session.
   never parsed from this prose.
 - `lessons` only covers what this project itself taught. A lesson any project
   would repeat belongs in `~/.agents/lessons/` with its `INDEX.md` line.
+- `memo` is the agent's own working memory for this project: context that
+  cannot live in its repository (host-local paths, external links, open
+  questions, what was tried). An agent may add to it on its own initiative.
+  It is not a second requirements/roadmap/lessons body, and it never holds a
+  secret or credential — point at the vault entry, not its value.
 - Update in the same turn work starts, finishes, blocks or changes scope: the
   task (`note`, `done --note`) and the project bodies it moves. A done task
   beside a stale roadmap is not done.
+- The complete feature reference is the `eqr-task` skill and
+  `~/Projects/Mine/winnie/docs/projects.md`; this section is the rule, not the
+  manual.
 
 ## Progress is written into the owning document as it lands
 
