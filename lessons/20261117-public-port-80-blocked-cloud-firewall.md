@@ -55,6 +55,6 @@ first accepted request then appears in the access log with `status=301`.
 
 **Related.** `firewall-rule-needs-a-packet.md` covers a host UFW that drops the
 packet; this file covers the layer above it, where there is no host rule to
-inspect. `vhost-repo-is-not-live.md` covers a correct repo file whose live vhost
-is stale; here the live vhost is correct too, and the block is one layer further
+inspect. `eqr-task project show ST` (a correct repo file that was never installed;
+on the board) covers the neighbouring case; here the live vhost is correct too, and the block is one layer further
 out. Check the outermost layer with an external probe before editing nginx.

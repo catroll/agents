@@ -43,5 +43,5 @@ is not tracked, the previous snapshot is gone — which is why the published
 artefact should be either tracked or appended to a snapshot table, not
 overwritten in place.
 
-**Related.** `20261125-local-test-switch-misses-self-uploading-step.md` — the
+**Related.** `eqr-task project show ST` (a test switch that missed a self-uploading step; on the board) — the
 same family: a switch that only covers the step you were thinking of.

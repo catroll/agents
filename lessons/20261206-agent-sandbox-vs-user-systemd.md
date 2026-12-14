@@ -38,7 +38,7 @@ That is the sandbox's `NoNewPrivileges`, not a sudoers problem: no `eqr-ops`
 allowlist entry can help. Both signals clear when the operation runs with full
 host access (in DSH, the `danger-full-access` file policy/approval path). Passing
 `no_new_privs` is also why `pkexec` is useless here — see
-`20261127-pkexec-per-call-prompts-need-a-sudo-broker.md`.
+`eqr-task project show E` (the `eqr-ops` broker; that lesson moved to the board).
 
 Sequence that avoids wasted turns: run the read-only probe first
 (`SYSTEMCTL_FORCE_BUS=1 systemctl --user is-active <unit>`, `sudo -n eqr-ops

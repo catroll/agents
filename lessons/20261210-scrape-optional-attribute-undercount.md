@@ -41,4 +41,4 @@ The regex required all three attributes in that order, so every C1-only row fail
 - The page is server-rendered (no JS needed); the count difference was purely the regex.
 - Corrected figures on 2026-12-10: 5,975 `<li>` rows → 4,957 unique headwords; A1 821 / A2 791 / B1 727 / B2 1,323 / C1 1,295; 2,163 rows carry only `data-ox5000`.
 
-Related: `20261117-doc-facts-must-be-measured.md` (do not put eyeballed counts in documents), `20261114-generated-html-row-regex-nested-li.md` (regex over markup).
+Related: `20261117-doc-facts-must-be-measured.md` (do not put eyeballed counts in documents), `eqr-task project show ST` (a regex over markup that cut rows short; that lesson now lives on the board).

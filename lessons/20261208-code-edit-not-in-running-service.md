@@ -38,6 +38,6 @@ fails.
 
 ## Related
 
-`20261117-config-edit-needs-reload.md` is the same shape for configuration;
+`eqr-task project show WN` (a config edit that needed a reload; moved to the board) is the same shape for configuration;
 `20261118-unit-runs-prebuilt-binary.md` is the same shape for a compiled
 artefact. This one is the Python-module case.

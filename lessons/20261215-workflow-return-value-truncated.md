@@ -5,7 +5,7 @@
 ```
 workflow "classify-lessons" completed (8 agents).
 Return value:
-{ ... "confidence": "high" }, { "file": "20261211-keepass-recycle-bin-name.md", ... },
+{ ... "confidence": "high" }, { "file": "20261214-playwright-browser-build-mismatch.md", ... },
 … [truncated: 13321 more characters]
 
 (Omitted 483 bytes. Full formatted result stored at: /tmp/dsh-spill-…/…-workflow.txt)

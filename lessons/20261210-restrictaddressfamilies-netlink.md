@@ -34,5 +34,5 @@ Evidence (2026-12-10, tools/netscan): the scanner's `detect_network()` returns
 nothing under the unit and the page reports "无法自动识别网段", while the CLI
 works; the both-changed-at-once caveat matters — the reinstall also needed a
 `systemctl --user restart` (see
-`20261205-systemd-readwritepaths-missing.md`), so the transient-unit probe
+`eqr-task project show AW` for `StateDirectory=`; that lesson is on the board), so the transient-unit probe
 above is what actually pinned the netlink line.

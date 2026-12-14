@@ -27,6 +27,6 @@ the signal.
 
 ## Related
 
-- `20261116-generated-input-changed-between-runs.md` — when the *input*
+- `eqr-task project show W` (input fingerprinting; moved to the board) — when the *input*
   changes between runs; this one is when an *option* changes and the cache
   cannot see it.
