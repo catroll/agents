@@ -83,10 +83,16 @@ before reporting done. Locally the panel needs the identity header on every
 - **A hand edit needs the restart.** No file watcher, no SIGHUP:
   `Manager.Reload()` exists but nothing calls it. A "target missing" report is
   almost always an edit that was never followed by a restart.
-- **A `-once` run from the shell is invisible to the running service.** Both
-  share the state directory, but the service indexes run files only at startup,
-  so `/runs/<new-id>` is 404 until the next restart. Use the UI's *Check all*,
-  or restart before quoting a run id.
+- **A `-once` run shows up on the panel's next page load.** The service re-reads
+  the state directory on every request, and a run lock there keeps one check at
+  a time: an overlapping `-once` prints `a check is already running; skipped`
+  and exits 0. No restart is needed before quoting a run id.
+- **The host crontab is the schedule owner when the panel may be logged out.**
+  The user unit stops with the session; `scripts/install-cron.sh` installs one
+  marked block (`--dry-run`, `--uninstall`) and `schedule.enabled: false` stops
+  the panel from scheduling too. The panel cannot read the crontab under its
+  sandbox, so the script and every `-once` record the entries in `meta.json`
+  and the Overview shows that snapshot.
 - **`.cn` has no RDAP** - those targets read `whois.cnnic.cn` and `detail` says
   `WHOIS: ...`. That is the designed path (CM-002), not a defect.
 - Renaming a target or changing its port creates a new identity and splits the
