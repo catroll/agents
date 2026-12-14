@@ -380,11 +380,35 @@ The chat and the session list own nothing.
   comment) before the reply, and a plan's progress lives in its owning document
   (roadmap, design doc, task description) — see the next section.
 
+### Requirements and execution status live on the project, not only in the chat
+
+Every project on the board carries four Markdown bodies, written in Chinese like
+the tasks. They are the project's memory: another agent must be able to read
+them and continue the unfinished work without this session.
+
+- Read first: `eqr-task project show H` prints description, requirements,
+  roadmap and lessons with the task counts; `eqr-task list --open --project H`
+  prints the work.
+- Update with `eqr-task project update H --requirements-file …
+  --roadmap-file … --lessons-file …` (also `--description-file`). Prefer the
+  file forms: a plan is not worth shell-quoting.
+- `requirements` is a checklist: `- [ ] R1: …` is open, `- [x] R1: …` is met.
+  Keep the requirement id stable so a task comment can quote it.
+- `roadmap` is the plan and the narrative of what has shipped. Progress is
+  computed from the board's tasks and groups (done/total, dropped excluded),
+  never parsed from this prose.
+- `lessons` only covers what this project itself taught. A lesson any project
+  would repeat belongs in `~/.agents/lessons/` with its `INDEX.md` line.
+- Update in the same turn work starts, finishes, blocks or changes scope: the
+  task (`note`, `done --note`) and the project bodies it moves. A done task
+  beside a stale roadmap is not done.
+
 ## Progress is written into the owning document as it lands
 
 A plan that lives only in the conversation is lost. Every plan item has **one
-owning document** — roadmap, design doc, issue, or the task on the board —
-updated the same turn it starts, finishes or blocks. A reply is not the record.
+owning document** — the project's requirements/roadmap on the board, a design
+doc, an issue, or the task itself — updated the same turn it starts, finishes
+or blocks. A reply is not the record.
 
 - The update carries the **date, what changed, the evidence** (command, file or
   result) and **what remains with the gate that closes it**. "Partly done" is not

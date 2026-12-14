@@ -39,6 +39,7 @@ it any more.
 | Priority | `P0` \| `P1` \| `P2` \| `P3` \| `none` — `none` means unranked, not least urgent |
 | Labels | free text, created on first use; `--label` on `list` is AND across repeats |
 | Trash | a delete is recoverable for 30 days; do not use it to tidy the board |
+| Project info | four Markdown bodies on the project: description, requirements, roadmap, lessons — not a second task list |
 
 ## Commands
 
@@ -55,10 +56,46 @@ eqr-task update H-12 --label-add blocked --priority P1
 eqr-task update H-12 --due none            # clear the date
 eqr-task note H-12 "2026-12-08: …"         # progress comment
 eqr-task done H-12 --note "2026-12-08 commit abc123; 642 tests pass"
+eqr-task project show WN                   # all four project bodies + task counts
+eqr-task project update WN --requirements-file /tmp/wn-requirements.md \
+             --roadmap-file /tmp/wn-roadmap.md --lessons-file /tmp/wn-lessons.md
 ```
 
 Every read command takes `--json`. `add` and `update` accept `--desc-file` to
 avoid shell-quoting a long description — prefer it for anything with backticks.
+
+## Project information
+
+The board is the one place where a project's requirements and execution status
+live. A task is one piece of work; the project's four Markdown bodies are what a
+later agent reads to understand the whole effort and continue it. Keep them in
+step with the tasks — a task marked done beside a stale roadmap is not done.
+
+`eqr-task project show <ref>` prints all four. `eqr-task project update <ref>`
+writes them; each accepts a literal value or a file, and files are safer for
+anything with backticks:
+
+| Body | What belongs there |
+| --- | --- |
+| `--description` / `--description-file` | What the project is for and what it is not. Also rendered as the project list card. |
+| `--requirements` / `--requirements-file` | The requirement checklist. One per line: `- [ ] R1: …` open, `- [x] R1: …` met. Keep the ID so a task comment can quote it. |
+| `--roadmap` / `--roadmap-file` | The plan: phases, versions and what has actually shipped. Task progress is computed from the board, not from this text. |
+| `--lessons` / `--lessons-file` | Only what this project itself taught (schema, commands, failure modes). A lesson any project would repeat goes to `~/.agents/lessons/`. |
+
+`--status` and `--kind` are accepted by the same command. An empty string
+clears a body (`--roadmap ""`); omit the flag to leave it alone. All four are
+Markdown and are written in Chinese, like task text, with code, paths and
+identifiers verbatim.
+
+Each flag **replaces the whole body**, it does not append: read
+`eqr-task project show <ref>` first, edit that text (or its file), then write it
+back. Two sessions editing the same document still last-write-wins, so keep the
+read and the write in one turn.
+
+Before you finish a turn that changed the plan or finished work: update the
+task (comment or `done`), then update `requirements` / `roadmap` on the project
+if the change moved them. Do not leave the requirement list in the conversation
+or a scratch file.
 
 ## References
 
