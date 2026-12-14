@@ -102,9 +102,12 @@ empty directory. Greenfield writing is the exception to justify in writing.
      change it. Cheapest when the fork point matches the stack and the missing
      features are additive (a theme, a route, a config key) rather than a
      rewritten core.
-  3. **Write it**: only when 1 and 2 both fail, naming the requirement that
-     broke them.
-  Say which level was chosen and why in the same document as the verdict.
+  3. **Write it**: only when 1 and 2 both fail — say which requirement broke
+     them (the feature is the product; the upstream cannot be extended without
+     a fork; the license blocks distribution; or the dependency costs more than
+     the feature: heavy stack, unmaintained transitive deps, a second
+     datastore).
+  Say which level was chosen, and why.
 - **Adopt for evaluation** when the repo matches the stack, has real adoption
   for its niche, and is active — a release or real commit within 3 months.
   Judge activity on releases and commits, not a pushed date (a CI bot pushes).
@@ -119,11 +122,6 @@ empty directory. Greenfield writing is the exception to justify in writing.
 - **Prove the fit on the real data**, not a demo: run the chosen level once
   against the actual directory or corpus, time it, and hit its failure mode.
   Put those numbers in the decision; a comparison without a run is a guess.
-- **Build only after that check failed**, or with the trade-off written down:
-  the feature is the product; the upstream cannot be extended without a fork;
-  the license blocks distribution; or the dependency costs more than the
-  feature (heavy stack, unmaintained transitive deps, a second datastore to
-  operate).
 - A project already evaluated is not re-litigated every turn: the recorded
   verdict is the answer until the facts change (new major, archived,
   requirement moved).
@@ -230,20 +228,14 @@ week's Monday.
 
 - Long content is a separate file in the same month dir, with a summary and link
   in the week file; a meeting record follows the same rule.
-- **One line per project per day** (confirmed 2026-12-08). The line is a short
-  summary of what moved, not a work log: a feature, a fix, a small adjustment
-  found along the way all fold into that day's existing line for the project.
-  Start a second line only for a genuinely separate task — another project, or
-  two unrelated pieces of work on the same project. Evidence (commit ids, test
-  counts, field names, decisions) goes into an indented list under the line or
-  into the linked note, never into the summary sentence.
-- **The summary line is one sentence, at most 120 characters** (confirmed
-  2026-12-13). Write the evidence into `--note` when adding the line
-  (`sc add … --note $'- …\n- …'`) so it never has to be split afterwards.
-  `sc list`, `sc show` and `sc parse` warn when a line's text exceeds 120
-  characters; that warning is a defect, not noise: shorten the line to the one
-  thing that moved and move the rest into the indented block, or into a linked
-  `YYYYMMDD-<slug>.md` when it does not fit bullets.
+- **One line per project per day** (2026-12-08), at most 120 characters
+  (2026-12-13). It says what moved, not the work log: a feature, a fix and a
+  small adjustment found along the way fold into that day's existing line; a
+  second line is only for a genuinely separate task — another project, or
+  unrelated work on the same one. Evidence (commits, test counts, field names,
+  decisions) goes into an indented list or the linked note, never the sentence.
+  An `sc` warning over the limit is a defect: shorten the line, move the rest
+  down.
 - Only fixed routines carry the recurring tags (2026-11-17): `[每天]` daily,
   `[周X]` weekly on that weekday; a one-off investigation, release, meeting or
   task takes neither.
@@ -382,39 +374,22 @@ The chat and the session list own nothing.
 
 ### Requirements and execution status live on the project, not only in the chat
 
-Every project on the board carries five Markdown bodies, written in Chinese like
-the tasks. They are the project's memory: another agent must be able to read
-them and continue the unfinished work without this session.
+Every board project carries five Markdown bodies, written in Chinese like the
+tasks, and they are its memory: another agent must be able to read them and
+continue without this session. The bodies, their formats and the create/update
+commands are the `eqr-task` skill and
+`~/Projects/Mine/winnie/docs/projects.md`.
 
-- Read first: `eqr-task project show H` prints description, requirements,
-  roadmap, lessons and memo with the task counts; `eqr-task list --open
-  --project H` prints the work.
-- If the board has no project for the repository or system, create it first:
-  `eqr-task project create --name "..." --identifier XX --kind ...`. A duplicate
-  name or prefix is refused and names the existing project. Never park the
-  requirements in a README, a `TODO.md` or the chat "until the project exists":
-  one project per repository/system, and the board entry is the first step.
-- Update with `eqr-task project update H --requirements-file …
-  --roadmap-file … --lessons-file … --memo-file …` (also `--description-file`).
-  Prefer the file forms: a plan is not worth shell-quoting.
-- `requirements` is a checklist: `- [ ] R1: …` is open, `- [x] R1: …` is met.
-  Keep the requirement id stable so a task comment can quote it.
-- `roadmap` is the plan and the narrative of what has shipped. Progress is
-  computed from the board's tasks and groups (done/total, dropped excluded),
-  never parsed from this prose.
-- `lessons` only covers what this project itself taught. A lesson any project
-  would repeat belongs in `~/.agents/lessons/` with its `INDEX.md` line.
-- `memo` is the agent's own working memory for this project: context that
-  cannot live in its repository (host-local paths, external links, open
-  questions, what was tried). An agent may add to it on its own initiative.
-  It is not a second requirements/roadmap/lessons body, and it never holds a
-  secret or credential — point at the vault entry, not its value.
-- Update in the same turn work starts, finishes, blocks or changes scope: the
-  task (`note`, `done --note`) and the project bodies it moves. A done task
-  beside a stale roadmap is not done.
-- The complete feature reference is the `eqr-task` skill and
-  `~/Projects/Mine/winnie/docs/projects.md`; this section is the rule, not the
-  manual.
+- Read `eqr-task project show <ref>` before planning, and `eqr-task list --open
+  --project <ref>` for the work.
+- No board project for the repository or system yet: create the entry first
+  (`eqr-task project create`). Never park requirements in a README, a `TODO.md`
+  or the chat "until the project exists".
+- Update the task and the bodies it moves in the same turn work starts,
+  finishes, blocks or changes scope; a done task beside a stale roadmap is not
+  done.
+- A lesson any project would repeat goes to `~/.agents/lessons/` with its
+  `INDEX.md` line, not into the project's `lessons` body.
 
 ## Progress is written into the owning document as it lands
 
