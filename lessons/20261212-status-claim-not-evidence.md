@@ -34,3 +34,9 @@ template — do not conclude absence from one noun.
 Status tables, changelogs, README feature lists, "落地状态" sections, review
 tables. A claim in a document is a hypothesis; the document is what the next
 session trusts instead of checking.
+
+A negative row goes stale the same way: a "未达标" claim is a measurement, not
+a fact about the code. The 38.5 MB entry above was re-measured three days later
+at 27.4 MB against the same "<30 MB" budget, so a plan to shrink the binary
+would have been work on a phantom gap. Re-run the budget command before
+planning to close a miss.
