@@ -188,6 +188,49 @@ change per commit; say when something is deliberately left out.
   or vendored bundles are involved.
 - No rewritten published history, no commit over a failing build.
 
+## Commit messages follow the Angular convention
+
+Confirmed 2026-12-15. Every commit message uses the Angular commit format, so
+history stays readable and tooling can parse it.
+
+```
+<type>(<scope>): <subject>
+
+<body>
+
+<footer>
+```
+
+- **The scope names the subprogram.** When the change is one subprogram inside a
+  larger program, the scope must say which one: `feat(billing): add invoice
+  export`, never a bare `feat: add invoice export`. The subject line alone must
+  tell the reader which part of the program moved. A scope is optional only
+  where it would merely repeat the project name — a single small program.
+- **type**: `feat` (new feature), `fix` (bug fix), `docs`, `style` (formatting,
+  no logic change), `refactor`, `perf`, `test`, `chore` (build/tooling), `ci`,
+  `build`, `revert`.
+- **subject**: imperative and present tense, first letter lower case, no
+  trailing full stop, at most 50 characters.
+- **body**: after a blank line; the motivation and the approach, wrapped at 72
+  characters.
+- **footer**: after a blank line; `BREAKING CHANGE: <description>`, and issues
+  closed with `Closes #123` / `Fixes #456`.
+- **Breaking change**: also mark it with `!` after the type or scope —
+  `feat(http)!: drop HTTP/1.0 support` — as well as the footer note.
+- One coherent change per commit: if a commit spans several subprograms, split
+  it rather than stretching one scope over all of them.
+
+```
+feat(billing): add invoice export as CSV
+
+Finance needs the monthly invoices in a spreadsheet, and the existing PDF
+export cannot be opened by their accounting tool. The export reuses the
+existing invoice query and streams rows so large months do not load into
+memory.
+
+Closes #214
+```
+
 ## Every software project ships a Makefile with `make help`
 
 Confirmed 2026-11-13: every project, new or existing, any language, commits a
