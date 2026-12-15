@@ -46,3 +46,26 @@ Two rules prevent it:
 Removing the owning account purged all 25 calendars: the provider deletes an
 account's calendars on account removal, so uninstall + reinstall was the clean
 repair.
+
+## Correction (same evening, after the second install)
+
+Setting the AppOps mode back to `allow` **while the app stayed in the vendor's
+restricted standby bucket did not restore the reads**: `appops get` showed a
+plain `allow`, the app still read `0 calendars` / `0 contacts`, and
+`am set-standby-bucket <pkg> active` was refused (bucket stayed 5).
+
+What fixed it was the owner removing the app from the vendor's control centre
+(应用管控中心) for *that install*: the standby bucket went 5 → 10 and the AppOps
+UID mode went `ignore` → `allow` in the same action, and the very next loop read
+`131 rows, 6 calendars` / `601 contacts`.
+
+Two lessons from that:
+
+- the guard's real gate is the **restricted standby bucket**, not the runtime
+  grant and not the AppOps line alone; check all three
+  (`dumpsys package … granted`, `appops get … Uid mode`, `am get-standby-bucket`)
+  and prefer the vendor UI that clears them together;
+- each sideload install re-asks the "risk/control centre" question, so after
+  every install re-check `am get-standby-bucket` before concluding the app is
+  broken. An app that answers empty from a provider while a shell query sees
+  rows is the fingerprint.
