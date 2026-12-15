@@ -2,15 +2,15 @@
 name: eqr-task
 description: Read and update the host's project management (Winnie's board) from
   the shell — projects, groups/versions, tasks, labels, comments, history, trash,
-  each project's four Markdown bodies and its list of memo documents. Use
-  whenever a request names a
+  each project's three Markdown bodies, its lesson files and its memo documents.
+  Use whenever a request names a
   project, asks what is planned or open, asks to add/finish/annotate a task, or
   when you need to record work, evidence, a blocker, a decision or project
   memory. The board is the single task list and project record on this machine;
   there is no todo directory and no second project store.
 whenToUse: Starting work on a project, checking what is open, creating a project
   or a task, recording progress or evidence, closing a task, writing project
-  requirements/roadmap/lessons, adding a memo, or answering "what is next".
+  requirements/roadmap, adding a lesson or a memo, or answering "what is next".
 ---
 
 # eqr-task — Winnie project management
@@ -40,7 +40,8 @@ version an agent needs.
 | Project | one per repository or system; identifier = the old prefix (`H`, `MNY`, `VK`, `STD`, `E`…); optionally absent, then keys are `#7` |
 | Project kind | `general` or `software`; software only shows a group as a "version" |
 | Project status | `active` \| `paused` \| `done` \| `archived`; archived leaves the default list |
-| Project info | four Markdown bodies: description, requirements, roadmap, lessons |
+| Project info | three Markdown bodies: description, requirements, roadmap |
+| Lessons | one file per lesson per project (`YYYYMMDD-<slug>.md`); global lessons stay in `~/.agents/lessons` |
 | Memos | a list of documents per project (title + Markdown body), agent working memory outside the repo |
 | Group | an ordered bucket of tasks; a version or a phase. Deleting it returns its tasks to the backlog |
 | Task key | `<identifier>-<number>`, e.g. `H-12`; the number grows per project and is never reused |
@@ -62,12 +63,20 @@ version an agent needs.
 eqr-task projects                                  # open/total per project
 eqr-task project create --name "New system" --identifier NW --kind software \
     --description-file /tmp/desc.md --requirements-file /tmp/req.md \
-    --roadmap-file /tmp/roadmap.md --lessons-file /tmp/lessons.md
-eqr-task project show WN                           # four bodies + memo list + counts
+    --roadmap-file /tmp/roadmap.md
+eqr-task project show WN                    # three bodies + lesson/memo lists + counts
 eqr-task project update WN --requirements-file /tmp/req.md \
-    --roadmap-file /tmp/roadmap.md --lessons-file /tmp/lessons.md
+    --roadmap-file /tmp/roadmap.md
 
-# memos are a document list, not a fifth body
+# lessons are files, one per lesson
+eqr-task lesson list --project WN
+eqr-task lesson add --project WN --slug 20261215-example --title "…" \
+    --body-file /tmp/lesson.md
+eqr-task lesson show --project WN 20261215-example
+eqr-task lesson update --project WN 20261215-example --body-file /tmp/lesson.md
+eqr-task lesson delete --project WN 20261215-example --yes
+
+# memos are a document list too
 eqr-task memo list --project WN
 eqr-task memo add --project WN --title "当前上下文" --body-file /tmp/memo.md
 eqr-task memo show --project WN "当前上下文"
@@ -92,14 +101,14 @@ Every read command takes `--json`. `add` and `update` accept `--desc-file` to
 avoid shell-quoting a long description — prefer it for anything with backticks.
 Every project body has a `-file` variant for the same reason.
 
-## 3. Project information: four Markdown bodies
+## 3. Project information: three Markdown bodies
 
 The board is the one place where a project's requirements and execution status
-live. A task is one piece of work; the four bodies are what a later agent reads
+live. A task is one piece of work; the three bodies are what a later agent reads
 to understand the whole effort and continue it. Keep them in step with the
 tasks — a task marked done beside a stale roadmap is not done.
 
-`eqr-task project show <ref>` prints all four. `eqr-task project update <ref>`
+`eqr-task project show <ref>` prints all three. `eqr-task project update <ref>`
 writes them; each accepts a literal value or a file:
 
 | Body | What belongs there |
@@ -107,10 +116,9 @@ writes them; each accepts a literal value or a file:
 | `--description` / `--description-file` | What the project is for and what it is not. Also rendered as the project list card and the project page's first tab. |
 | `--requirements` / `--requirements-file` | The requirement checklist. One per line: `- [ ] R1: …` open, `- [x] R1: …` met. Keep the id stable so a task comment can quote it. |
 | `--roadmap` / `--roadmap-file` | The plan: phases, versions and what has actually shipped. Task progress is computed from the board, not from this text. |
-| `--lessons` / `--lessons-file` | Only what this project itself taught (schema, commands, failure modes). A lesson any project would repeat goes to `~/.agents/lessons/` with its `INDEX.md` line. |
 
 `--status` and `--kind` are accepted by the update command. An empty string
-clears a body (`--roadmap ""`); omit the flag to leave it alone. All four are
+clears a body (`--roadmap ""`); omit the flag to leave it alone. All three are
 Markdown and are written in Chinese, like task text, with code, paths and
 identifiers verbatim.
 
@@ -118,6 +126,34 @@ Each flag **replaces the whole body**, it does not append: read
 `eqr-task project show <ref>` first, edit that text (or its file), then write it
 back. Two sessions editing the same document still last-write-wins, so keep the
 read and the write in one turn.
+
+### Lessons: one file per lesson
+
+Project lessons are files, not a body, mirroring `~/.agents/lessons`: one
+lesson per file, a stable stem (`YYYYMMDD-<slug>`), a title and the full
+Markdown body. A lesson about one project lives here; a lesson any project
+would repeat stays in `~/.agents/lessons/` with its `INDEX.md` line.
+
+```sh
+eqr-task lesson list --project WN
+eqr-task lesson add --project WN --slug 20261215-example --title "…" \
+    --body-file /tmp/lesson.md
+eqr-task lesson show --project WN 20261215-example
+eqr-task lesson update --project WN 20261215-example --body-file /tmp/lesson.md
+eqr-task lesson delete --project WN 20261215-example --yes
+```
+
+`project show` lists lesson files (`<slug>.md` + title) but not their bodies, so
+a handoff opens only what looks relevant. A lesson reference is a UUID, a
+unique id prefix (four characters or more), the exact slug with or without
+`.md`, a unique slug prefix, or a title/substring.
+
+- The file stem is chosen at creation and fixed afterwards; delete and recreate
+  to rename one. Keep it in the `YYYYMMDD-<slug>` form.
+- A lesson update replaces the whole body; `--title` alone leaves the body
+  alone.
+- Deleting requires `--yes`; lessons have no trash. Prefer updating a wrong
+  lesson over deleting it.
 
 ### Memos: a document list, not a fifth body
 
@@ -142,7 +178,8 @@ a UUID, a unique id prefix (four characters or more), an exact title or a
 unique title substring.
 
 - One memo per topic. A requirement belongs in `requirements`, a plan in
-  `roadmap`, a durable lesson in `lessons`; do not duplicate them in a memo.
+  `roadmap`, a durable project lesson in a lesson file; do not duplicate them
+  in a memo.
 - A memo update replaces the whole body; `--title` alone leaves the body alone.
 - Deleting requires `--yes`; memos have no trash. Prefer updating a memo over
   deleting it, and delete only content that is wrong or obsolete.
@@ -160,7 +197,7 @@ before recording anything:
 ```sh
 eqr-task project create --name "New system" --identifier NW --kind software \
     --description-file /tmp/desc.md --requirements-file /tmp/req.md \
-    --roadmap-file /tmp/roadmap.md --lessons-file /tmp/lessons.md
+    --roadmap-file /tmp/roadmap.md
 ```
 
 One project per repository or system. A duplicate name or prefix is refused
@@ -229,11 +266,12 @@ The aggregate list filters on the server:
      comment naming the concrete blocker.
 4. **Keep the project record honest.** When the change moved a requirement or a
    phase, update `requirements` / `roadmap` in the same turn. Put project-only
-   knowledge in `lessons`, and working context that cannot live in the repo in
-   a memo document (`eqr-task memo add`).
-5. **Hand off.** A new agent needs `project show X` (four bodies + memo list) and
-   `list --open --project X`; open a memo with `memo show` when its title looks
-   relevant. Do not leave the plan only in the conversation.
+   knowledge in a lesson file (`eqr-task lesson add`), and working context that
+   cannot live in the repo in a memo (`eqr-task memo add`).
+5. **Hand off.** A new agent needs `project show X` (three bodies + lesson and
+   memo lists) and `list --open --project X`; open a lesson or memo with its
+   `show` command when the title looks relevant. Do not leave the plan only in
+   the conversation.
 
 Work open `P0` first, then `P1`, then the earliest due date. The batch label
 (`B<YYYYMMDD>-<slug>`, or `B-backlog`) only orders work inside one project.
@@ -269,6 +307,9 @@ change.
 | `no memo matches …` | the memo was never added, or the ref is wrong | `eqr-task memo list --project X` |
 | `memo title is ambiguous` | several titles contain the substring | use the memo id or a four-character id prefix |
 | `pass --yes to delete a memo` | memos have no trash and delete is permanent | pass `--yes` only after confirming the content is obsolete |
+| `no lesson matches …` | the lesson was never added, or the ref is wrong | `eqr-task lesson list --project X` |
+| `a lesson with slug … already exists` | the file stem is taken in that project | pick another stem; slugs are not reused |
+| `pass --yes to delete a lesson` | lessons have no trash and delete is permanent | pass `--yes` only after confirming the lesson is obsolete |
 
 - The client: `packages/winnie-projects/src/winnie_projects/cli.py`;
   `winnie_api.cli.token` mints/lists/revokes tokens.

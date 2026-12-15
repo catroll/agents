@@ -417,11 +417,11 @@ The chat and the session list own nothing.
 
 ### Requirements and execution status live on the project, not only in the chat
 
-Every board project carries four Markdown bodies (description, requirements,
-roadmap, lessons) and a list of memo documents, written in Chinese like the
-tasks. They are its memory: another agent must be able to read them and continue
-without this session. The formats and commands are the `eqr-task` skill and
-`~/Projects/Mine/winnie/docs/projects.md`.
+Every board project carries three Markdown bodies (description, requirements,
+roadmap), a list of lesson files and a list of memo documents, written in
+Chinese like the tasks. They are its memory: another agent must be able to read
+them and continue without this session. The formats and commands are the
+`eqr-task` skill and `~/Projects/Mine/winnie/docs/projects.md`.
 
 - Read `eqr-task project show <ref>` before planning, and `eqr-task list --open
   --project <ref>` for the work.
@@ -436,8 +436,10 @@ without this session. The formats and commands are the `eqr-task` skill and
   `memo show`. A memo is not a requirements list, a plan or a lesson, and it
   never holds a secret — point at the vault entry, not its value. Deleting
   needs `--yes` because memos have no trash.
-- A lesson any project would repeat goes to `~/.agents/lessons/` with its
-  `INDEX.md` line, not into the project's `lessons` body.
+- Project lessons are files too, one per lesson: `eqr-task lesson add --project …
+  --slug YYYYMMDD-<slug> --title … --body-file …`. The stem is fixed after
+  creation; a lesson any project would repeat goes to `~/.agents/lessons/` with
+  its `INDEX.md` line instead.
 
 ## Progress is written into the owning document as it lands
 
@@ -521,7 +523,8 @@ trigger, the file is the procedure, the commands and the negative results.
   one line — a file with no line never fires.
 - **Global** (this machine, a tool, a sandbox, a protocol, or any-project
   method): body in `~/.agents/lessons/YYYYMMDD-<slug>.md`, line in `INDEX.md`.
-  **Project** (this code, schema, domain): the project's `docs/lessons/`. A
+  **Project** (this code, schema, domain): one lesson file on the Winnie board,
+  `eqr-task lesson add --project <ID> --slug <YYYYMMDD-slug> --title …`. A
   general lesson from a specific incident goes in both, each linking to the
   other.
 - **Write the generalisable part, not the incident**: "a guard that returns nil
