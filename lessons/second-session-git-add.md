@@ -182,3 +182,40 @@ Rules for a shared tree: never `--amend` unless `git log -1 --format=%s` still
 shows *your* subject; re-read `git log -1` before any history rewrite; prefer a
 new commit over an amend; if you must amend, capture the sha first and compare
 `git rev-parse HEAD` against it in the same command.
+
+## 2026-12-16: commit from a private index, and swap the branch with a CAS
+
+A parallel session running `git add --all` (its own commit flow, or a DSH-style
+workspace snapshot) can rewrite the shared index at any moment, so every recipe
+above still has a gap between "the index holds my content" and "the commit runs".
+Taking the shared index out of the path closes it: build the commit from a
+throwaway index and move the branch with a compare-and-swap.
+
+```sh
+export GIT_INDEX_FILE=/tmp/my-index     # git now ignores .git/index entirely
+PARENT=$(git rev-parse HEAD)
+git read-tree "$PARENT"
+BLOB=$(git hash-object -w /tmp/my-version-of-file.vue)
+git update-index --add --cacheinfo 100644,"$BLOB",path/in/file.vue
+TREE=$(git write-tree)
+COMMIT=$(git commit-tree "$TREE" -p "$PARENT" -m "...")
+git update-ref refs/heads/master "$COMMIT" "$PARENT"   # non-zero if HEAD moved
+git reset --mixed HEAD                  # mixed: worktree edits stay untouched
+```
+
+`git update-ref <ref> <new> <old>` is a compare-and-swap: if the other session
+committed in between it fails and nothing moves — re-read HEAD and redo, never
+force with `-f`. The worktree and the real index are not touched by the commit
+itself; the trailing `git reset --mixed HEAD` is what stops the shared index
+from showing your now-committed hunks as staged. Confirm the content of the
+commit, not just its file list: `git show HEAD:path | grep -c <your marker>`.
+
+When the shared file also carries their WIP, do not strip it in the worktree:
+write your intended content to a temp file, `hash-object -w` that, and
+`--cacheinfo` the blob, so their hunks stay in the worktree and out of your
+commit.
+
+Verified 2026-12-16 in `~/Projects/Mine/contact`: a parallel session's
+`untagged` hunks sat in the same file while its `git add --all` was running;
+the commit carried exactly the three intended paths, and their feature stayed
+in the worktree.
